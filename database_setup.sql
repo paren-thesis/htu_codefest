@@ -79,7 +79,7 @@ CREATE TABLE payments (
 INSERT INTO roles (role_name, description) VALUES
 ('administrator', 'Full system access and control'),
 ('supervisor', 'Can view reports and manage students'),
-('cashier', 'Can process payments and view student data'),
+('lecturer', 'Can process payments and view student data'),
 ('student', 'Can view own data and payment history');
 
 -- Insert programmes from the CSV data

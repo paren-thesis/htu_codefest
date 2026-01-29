@@ -33,8 +33,7 @@ $email = $_SESSION['email'] ?? '';
 $role_permissions = [
     'administrator' => ['data', 'payment', 'report', 'users'],
     'supervisor' => ['data', 'payment', 'report'],
-    'cashier' => ['payment'],
-    'lecturer' => ['data', 'report'],
+    'lecturer' => ['data', 'payment', 'report'],
     'student' => ['data']
 ];
 

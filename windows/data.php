@@ -95,52 +95,102 @@ function handleCSVImport() {
         $errors = [];
         
         while (($data = fgetcsv($handle)) !== false) {
-            if (count($data) < 6) {
-                $errors[] = "Row has insufficient data";
+            if (count($data) < 11) {
+                $errors[] = "Row has insufficient data (expected 11 columns)";
                 continue;
             }
             
-            // Parse CSV data (adjust based on your CSV structure)
+            // Map CSV data based on header: 
+            // Name,Index No,Email,Phone,Academic Year,Dues Paid,Receipt No,Programme of Study,payment date,password,position
             $name = sanitizeInput($data[0] ?? '');
             $index_no = sanitizeInput($data[1] ?? '');
             $email = sanitizeInput($data[2] ?? '');
             $phone = sanitizeInput($data[3] ?? '');
             $academic_year = sanitizeInput($data[4] ?? '');
-            $programme = sanitizeInput($data[5] ?? '');
+            $dues_paid = sanitizeInput($data[5] ?? '0');
+            $receipt_no = sanitizeInput($data[6] ?? '');
+            $programme = sanitizeInput($data[7] ?? '');
+            $payment_date = sanitizeInput($data[8] ?? '');
+            $csv_password = $data[9] ?? '';
+            $position = strtolower(sanitizeInput($data[10] ?? 'student'));
             
             // Validate required fields
             if (empty($index_no) || empty($email)) {
-                $errors[] = "Row missing required data: Index No or Email";
+                $errors[] = "Row missing required data: Index No or Email for $name";
                 continue;
             }
             
-            // Check if student already exists
-            $stmt = $pdo->prepare("SELECT student_id FROM students WHERE index_no = ? OR email = ?");
+            // 1. Handle User Account Creation
+            $user_id = null;
+            $stmt = $pdo->prepare("SELECT user_id FROM users WHERE username = ? OR email = ?");
             $stmt->execute([$index_no, $email]);
-            if ($stmt->fetch()) {
-                $errors[] = "Student with Index No $index_no or Email $email already exists";
-                continue;
-            }
+            $existing_user = $stmt->fetch();
             
-            // Get or create programme
-            $stmt = $pdo->prepare("SELECT programme_id FROM programmes WHERE programme_name = ?");
-            $stmt->execute([$programme]);
-            $programme_data = $stmt->fetch();
-            
-            if (!$programme_data) {
-                // Create new programme
-                $stmt = $pdo->prepare("INSERT INTO programmes (programme_name) VALUES (?)");
-                $stmt->execute([$programme]);
-                $programme_id = $pdo->lastInsertId();
+            if (!$existing_user) {
+                // Get role_id based on position
+                $role_stmt = $pdo->prepare("SELECT role_id FROM roles WHERE role_name = ?");
+                $role_stmt->execute([$position]);
+                $role_data = $role_stmt->fetch();
+                $role_id = $role_data ? $role_data['role_id'] : 4; // Default to student role
+                
+                // Create user (username is Index No)
+                $hashed_password = password_hash($csv_password, PASSWORD_DEFAULT);
+                $stmt = $pdo->prepare("INSERT INTO users (username, password_hash, email, role_id) VALUES (?, ?, ?, ?)");
+                $stmt->execute([$index_no, $hashed_password, $email, $role_id]);
+                $user_id = $pdo->lastInsertId();
             } else {
-                $programme_id = $programme_data['programme_id'];
+                $user_id = $existing_user['user_id'];
             }
             
-            // Insert student
-            $stmt = $pdo->prepare("INSERT INTO students (index_no, first_name, surname, email, phone, academic_year, programme_id) VALUES (?, ?, ?, ?, ?, ?, ?)");
-            $stmt->execute([$index_no, $name, '', $email, $phone, $academic_year, $programme_id]);
-            
-            $imported_count++;
+            // 2. Handle Student Data (ONLY if position is 'student')
+            if ($position === 'student') {
+                // Check if student already exists
+                $stmt = $pdo->prepare("SELECT student_id FROM students WHERE index_no = ?");
+                $stmt->execute([$index_no]);
+                if ($stmt->fetch()) {
+                    $errors[] = "Student with Index No $index_no already exists";
+                } else {
+                    // Get or create programme
+                    $stmt = $pdo->prepare("SELECT programme_id FROM programmes WHERE programme_name = ?");
+                    $stmt->execute([$programme]);
+                    $programme_data = $stmt->fetch();
+                    
+                    if (!$programme_data) {
+                        $stmt = $pdo->prepare("INSERT INTO programmes (programme_name) VALUES (?)");
+                        $stmt->execute([$programme]);
+                        $programme_id = $pdo->lastInsertId();
+                    } else {
+                        $programme_id = $programme_data['programme_id'];
+                    }
+                    
+                    // Split name into first_name and surname (assuming "Surname , Firstname" or similar)
+                    $name_parts = explode(',', $name);
+                    $ln = trim($name_parts[0] ?? '');
+                    $fn = trim($name_parts[1] ?? '');
+                    
+                    // Insert student
+                    $stmt = $pdo->prepare("INSERT INTO students (index_no, first_name, surname, email, phone, academic_year, programme_id, position, user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
+                    $stmt->execute([$index_no, $fn, $ln, $email, $phone, $academic_year, $programme_id, $position, $user_id]);
+                    
+                    // 3. Handle Initial Payment (if provided in CSV)
+                    if (!empty($dues_paid) && (float)$dues_paid > 0 && !empty($receipt_no)) {
+                        $student_id = $pdo->lastInsertId();
+                        // Check if receipt already exists
+                        $stmt = $pdo->prepare("SELECT payment_id FROM payments WHERE receipt_no = ?");
+                        $stmt->execute([$receipt_no]);
+                        if (!$stmt->fetch()) {
+                            // Format date if needed (CSV is DD.MM.YYYY, SQL needs YYYY-MM-DD or similar)
+                            $date_obj = date_create_from_format('d.m.Y', $payment_date);
+                            $sql_date = $date_obj ? $date_obj->format('Y-m-d') : date('Y-m-d');
+                            
+                            $stmt = $pdo->prepare("INSERT INTO payments (student_id, amount, receipt_no, payment_date, academic_year, created_by) VALUES (?, ?, ?, ?, ?, ?)");
+                            $stmt->execute([$student_id, (float)$dues_paid, $receipt_no, $sql_date, $academic_year, $_SESSION['user_id']]);
+                        }
+                    }
+                    
+                    $imported_count++;
+                }
+            }
         }
         
         fclose($handle);

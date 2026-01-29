@@ -14,7 +14,7 @@ require_once '../config/config.php';
 require_once '../includes/functions.php';
 
 // Check if user is logged in and has permission
-if (!isLoggedIn() || !in_array($_SESSION['user_role'], ['administrator', 'cashier', 'supervisor'])) {
+if (!isLoggedIn() || !in_array($_SESSION['user_role'], ['administrator', 'lecturer', 'supervisor'])) {
     redirect('login.php');
 }
 
@@ -29,7 +29,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     switch ($action) {
         case 'make_payment':
             // Only administrators and cashiers can process payments
-            if (in_array($_SESSION['user_role'], ['administrator', 'cashier'])) {
+            if (in_array($_SESSION['user_role'], ['administrator', 'lecturer'])) {
                 handleMakePayment();
             } else {
                 $error_message = 'You do not have permission to process payments.';
@@ -95,7 +95,7 @@ try {
 // Get payment history (latest 20 payments)
 try {
     $pdo = getDBConnection();
-    $sql = "SELECT p.*, s.index_no, s.first_name, s.surname, u.username AS cashier
+    $sql = "SELECT p.*, s.index_no, s.first_name, s.surname, u.username AS lecturer
             FROM payments p
             LEFT JOIN students s ON p.student_id = s.student_id
             LEFT JOIN users u ON p.created_by = u.user_id
@@ -157,8 +157,8 @@ try {
                         <div class="alert alert-success"><?php echo $success_message; ?></div>
                     <?php endif; ?>
                     
-                    <!-- Payment Form - Only for Administrators and Cashiers -->
-                    <?php if (in_array($_SESSION['user_role'], ['administrator', 'cashier'])): ?>
+                    <!-- Payment Form - Only for Administrators and Lecturers -->
+                    <?php if (in_array($_SESSION['user_role'], ['administrator', 'lecturer'])): ?>
                     <div class="card mb-4">
                         <div class="card-header">
                             <h5 class="mb-0"><i class="fas fa-credit-card me-2"></i>Process Payment</h5>
@@ -240,7 +240,7 @@ try {
                                             <th>Amount</th>
                                             <th>Date</th>
                                             <th>Academic Year</th>
-                                            <th>Cashier</th>
+                                            <th>Lecturer</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -256,7 +256,7 @@ try {
                                                     <td><?php echo formatCurrency($payment['amount']); ?></td>
                                                     <td><?php echo sanitizeInput($payment['payment_date']); ?></td>
                                                     <td><?php echo sanitizeInput($payment['academic_year']); ?></td>
-                                                    <td><?php echo sanitizeInput($payment['cashier']); ?></td>
+                                                    <td><?php echo sanitizeInput($payment['lecturer']); ?></td>
                                                 </tr>
                                             <?php endforeach; ?>
                                         <?php endif; ?>
