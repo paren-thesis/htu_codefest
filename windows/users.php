@@ -86,7 +86,7 @@ function handleAddUser() {
         
         // Insert new user
         $hashedPassword = hashPassword($password);
-        $stmt = $pdo->prepare("INSERT INTO users (username, email, password, role_id, created_at) VALUES (?, ?, ?, ?, NOW())");
+        $stmt = $pdo->prepare("INSERT INTO users (username, email, password_hash, role_id, created_at) VALUES (?, ?, ?, ?, NOW())");
         $stmt->execute([$username, $email, $hashedPassword, $roleData['role_id']]);
         
         $success_message = 'User added successfully.';
@@ -142,7 +142,7 @@ function handleEditUser() {
                 return;
             }
             $hashedPassword = hashPassword($password);
-            $stmt = $pdo->prepare("UPDATE users SET username = ?, email = ?, password = ?, role_id = ? WHERE user_id = ?");
+            $stmt = $pdo->prepare("UPDATE users SET username = ?, email = ?, password_hash = ?, role_id = ? WHERE user_id = ?");
             $stmt->execute([$username, $email, $hashedPassword, $roleData['role_id'], $user_id]);
         } else {
             $stmt = $pdo->prepare("UPDATE users SET username = ?, email = ?, role_id = ? WHERE user_id = ?");
