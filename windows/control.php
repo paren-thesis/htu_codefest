@@ -66,216 +66,133 @@ try {
 }
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo APP_NAME; ?> - Control Panel</title>
-    <link rel="stylesheet" href="../css/style.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-</head>
-<body>
-    <!-- Header with Logo and Title -->
-    <header class="app-header">
-        <div class="container-fluid">
+<?php
+$current_page = 'control';
+$page_title = 'Command Center';
+include '../includes/header.php';
+?>
+
+<div class="row">
+    <div class="col-12">
+        <div class="glass-card mb-4 p-4 text-center">
+            <h2 class="fw-bold text-blue mb-0">System Control Panel</h2>
+            <p class="text-muted mb-0">Welcome back, <span class="text-blue fw-bold"><?php echo sanitizeInput($username); ?></span></p>
+        </div>
+        
+        <!-- User Info Card -->
+        <div class="glass-card mb-4 p-4">
             <div class="row align-items-center">
-                <div class="col-md-2">
-                    <img src="../assets/Logo_Worldskills_Ghana.png" alt="HTU Logo" class="logo">
+                <div class="col-md-1 text-center">
+                    <div class="stat-icon bg-blue text-white"><i class="fas fa-user-shield"></i></div>
                 </div>
-                <div class="col-md-8 text-center">
-                    <h1 class="app-title"><?php echo APP_NAME; ?></h1>
+                <div class="col-md-5">
+                    <h5 class="fw-bold mb-1">Session Identity</h5>
+                    <p class="text-muted small mb-0"><?php echo sanitizeInput($email); ?></p>
                 </div>
-                <div class="col-md-2 text-end">
-                    <div class="user-info">
-                        <span>Welcome, <?php echo sanitizeInput($username); ?></span>
-                        <br>
-                        <small><?php echo ucfirst($user_role); ?></small>
-                    </div>
+                <div class="col-md-3">
+                    <h6 class="text-muted small text-uppercase fw-bold mb-1">Access Level</h6>
+                    <span class="badge bg-light text-blue border fw-normal"><?php echo ucfirst($user_role); ?></span>
                 </div>
-            </div>
-        </div>
-    </header>
-
-    <!-- Main Content -->
-    <main class="main-content">
-        <div class="container">
-            <div class="row">
-                <div class="col-12">
-                    <h2 class="text-center mb-4" style="color: var(--blue); font-size: 28px; font-weight: bold;">
-                        Control Panel
-                    </h2>
-                    
-                    <!-- User Info Card -->
-                    <div class="card mb-4">
-                        <div class="card-header">
-                            <h5 class="mb-0"><i class="fas fa-user me-2"></i>User Information</h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-md-6">
-                                    <p><strong>Username:</strong> <?php echo sanitizeInput($username); ?></p>
-                                    <p><strong>Email:</strong> <?php echo sanitizeInput($email); ?></p>
-                                </div>
-                                <div class="col-md-6">
-                                    <p><strong>Role:</strong> <?php echo ucfirst($user_role); ?></p>
-                                    <p><strong>Login Time:</strong> <?php echo date('Y-m-d H:i:s'); ?></p>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Navigation Cards -->
-                    <div class="row">
-                        <?php if (in_array('data', $user_permissions)): ?>
-                        <div class="col-md-4 mb-4">
-                            <div class="card h-100">
-                                <div class="card-header">
-                                    <h5 class="mb-0">
-                                        <i class="fas fa-users me-2"></i>
-                                        <?php echo ($_SESSION['user_role'] === 'student') ? 'Student Records' : 'Student Data'; ?>
-                                    </h5>
-                                </div>
-                                <div class="card-body text-center">
-                                    <i class="fas fa-users fa-3x mb-3" style="color: var(--blue);"></i>
-                                    <?php if ($_SESSION['user_role'] === 'student'): ?>
-                                        <p>View student information and search records (view only).</p>
-                                    <?php else: ?>
-                                        <p>Manage student information, import CSV data, and search records.</p>
-                                    <?php endif; ?>
-                                    <a href="data.php" class="btn btn-primary w-100">
-                                        <?php echo ($_SESSION['user_role'] === 'student') ? 'View Records' : 'Access Data Window'; ?>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                        <?php endif; ?>
-                        
-                        <?php if (in_array('payment', $user_permissions)): ?>
-                        <div class="col-md-4 mb-4">
-                            <div class="card h-100">
-                                <div class="card-header">
-                                    <h5 class="mb-0">
-                                        <i class="fas fa-credit-card me-2"></i>
-                                        <?php echo ($_SESSION['user_role'] === 'supervisor') ? 'Payment History' : 'Payment Processing'; ?>
-                                    </h5>
-                                </div>
-                                <div class="card-body text-center">
-                                    <i class="fas fa-credit-card fa-3x mb-3" style="color: var(--orange-brown);"></i>
-                                    <?php if ($_SESSION['user_role'] === 'supervisor'): ?>
-                                        <p>View payment history and track dues payments (view only).</p>
-                                    <?php else: ?>
-                                        <p>Process dues payments, generate receipts, and track payment history.</p>
-                                    <?php endif; ?>
-                                    <a href="payment.php" class="btn btn-primary w-100">
-                                        <?php echo ($_SESSION['user_role'] === 'supervisor') ? 'View Payments' : 'Access Payment Window'; ?>
-                                    </a>
-                                </div>
-                            </div>
-                        </div>
-                        <?php endif; ?>
-                        
-                        <?php if (in_array('report', $user_permissions)): ?>
-                        <div class="col-md-4 mb-4">
-                            <div class="card h-100">
-                                <div class="card-header">
-                                    <h5 class="mb-0"><i class="fas fa-chart-bar me-2"></i>Reports</h5>
-                                </div>
-                                <div class="card-body text-center">
-                                    <i class="fas fa-chart-bar fa-3x mb-3" style="color: var(--yellow);"></i>
-                                    <p>Generate reports, view analytics, and export data.</p>
-                                    <a href="report.php" class="btn btn-primary w-100">Access Report Window</a>
-                                </div>
-                            </div>
-                        </div>
-                        <?php endif; ?>
-                        
-                        <?php if (in_array('users', $user_permissions)): ?>
-                        <div class="col-md-4 mb-4">
-                            <div class="card h-100">
-                                <div class="card-header">
-                                    <h5 class="mb-0"><i class="fas fa-user-cog me-2"></i>User Management</h5>
-                                </div>
-                                <div class="card-body text-center">
-                                    <i class="fas fa-user-cog fa-3x mb-3" style="color: var(--blue);"></i>
-                                    <p>Manage user accounts, roles, and system settings.</p>
-                                    <a href="users.php" class="btn btn-primary w-100">Access User Management</a>
-                                </div>
-                            </div>
-                        </div>
-                        <?php endif; ?>
-                    </div>
-                    
-                    <!-- Action Buttons -->
-                    <div class="row mt-4">
-                        <div class="col-md-6">
-                            <div class="d-grid">
-                                <a href="?action=logout" class="btn btn-secondary" 
-                                   onclick="return confirm('Are you sure you want to logout?')">
-                                    <i class="fas fa-sign-out-alt me-2"></i>Logout
-                                </a>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="d-grid">
-                                <button class="btn btn-danger" onclick="closeApplication()">
-                                    <i class="fas fa-times me-2"></i>Close Application
-                                </button>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Quick Stats -->
-                    <div class="row mt-5">
-                        <div class="col-12">
-                            <div class="card">
-                                <div class="card-header">
-                                    <h5 class="mb-0"><i class="fas fa-chart-line me-2"></i>Quick Statistics</h5>
-                                </div>
-                                <div class="card-body">
-                                    <div class="row">
-                                        <div class="col-md-3 text-center">
-                                            <div class="stat-item">
-                                                <i class="fas fa-users fa-2x mb-2" style="color: var(--blue);"></i>
-                                                <h4><?php echo number_format($total_students); ?></h4>
-                                                <p>Total Students</p>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-3 text-center">
-                                            <div class="stat-item">
-                                                <i class="fas fa-credit-card fa-2x mb-2" style="color: var(--orange-brown);"></i>
-                                                <h4><?php echo number_format($total_payments); ?></h4>
-                                                <p>Total Payments</p>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-3 text-center">
-                                            <div class="stat-item">
-                                                <i class="fas fa-money-bill-wave fa-2x mb-2" style="color: var(--yellow);"></i>
-                                                <h4><?php echo formatCurrency($total_revenue); ?></h4>
-                                                <p>Total Revenue</p>
-                                            </div>
-                                        </div>
-                                        <div class="col-md-3 text-center">
-                                            <div class="stat-item">
-                                                <i class="fas fa-calendar fa-2x mb-2" style="color: var(--blue);"></i>
-                                                <h4><?php echo sanitizeInput($academic_year); ?></h4>
-                                                <p>Academic Year</p>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
+                <div class="col-md-3">
+                    <h6 class="text-muted small text-uppercase fw-bold mb-1">Session Start</h6>
+                    <p class="small mb-0"><?php echo date('H:i:s'); ?></p>
                 </div>
             </div>
         </div>
-    </main>
+                    
+        <!-- Navigation Cards -->
+        <div class="row g-4">
+            <?php if (in_array('data', $user_permissions)): ?>
+            <div class="col-md-6 col-lg-3">
+                <div class="glass-card h-100 p-4 text-center hover-lift">
+                    <div class="stat-icon bg-blue text-white mx-auto mb-3"><i class="fas fa-users"></i></div>
+                    <h5 class="fw-bold mb-2"><?php echo ($_SESSION['user_role'] === 'student') ? 'Student Records' : 'Student Data'; ?></h5>
+                    <p class="text-muted small mb-4"><?php echo ($_SESSION['user_role'] === 'student') ? 'View student information' : 'Manage student database'; ?></p>
+                    <a href="data.php" class="btn btn-primary w-100">Access Directory</a>
+                </div>
+            </div>
+            <?php endif; ?>
+            
+            <?php if (in_array('payment', $user_permissions)): ?>
+            <div class="col-md-6 col-lg-3">
+                <div class="glass-card h-100 p-4 text-center hover-lift">
+                    <div class="stat-icon bg-orange text-white mx-auto mb-3"><i class="fas fa-credit-card"></i></div>
+                    <h5 class="fw-bold mb-2">Payments</h5>
+                    <p class="text-muted small mb-4">Process dues and generate receipts</p>
+                    <a href="payment.php" class="btn btn-primary w-100">Open Portal</a>
+                </div>
+            </div>
+            <?php endif; ?>
+            
+            <?php if (in_array('report', $user_permissions)): ?>
+            <div class="col-md-6 col-lg-3">
+                <div class="glass-card h-100 p-4 text-center hover-lift">
+                    <div class="stat-icon bg-blue text-white mx-auto mb-3"><i class="fas fa-chart-pie"></i></div>
+                    <h5 class="fw-bold mb-2">Reports</h5>
+                    <p class="text-muted small mb-4">Analytics and financial summaries</p>
+                    <a href="report.php" class="btn btn-primary w-100">View Analytics</a>
+                </div>
+            </div>
+            <?php endif; ?>
+            
+            <?php if (in_array('users', $user_permissions)): ?>
+            <div class="col-md-6 col-lg-3">
+                <div class="glass-card h-100 p-4 text-center hover-lift">
+                    <div class="stat-icon bg-blue text-white mx-auto mb-3"><i class="fas fa-user-cog"></i></div>
+                    <h5 class="fw-bold mb-2">Users</h5>
+                    <p class="text-muted small mb-4">Account and role management</p>
+                    <a href="users.php" class="btn btn-primary w-100">Access Admin</a>
+                </div>
+            </div>
+            <?php endif; ?>
+        </div>
+        
+        <!-- Quick Stats -->
+        <h5 class="mt-5 mb-4 fw-bold"><i class="fas fa-tachometer-alt me-2 text-blue"></i>Real-time Overview</h5>
+        <div class="row g-4">
+            <div class="col-md-3">
+                <div class="glass-card p-4 text-center">
+                    <h6 class="text-muted small text-uppercase fw-bold mb-2">Total Students</h6>
+                    <h3 class="fw-bold mb-0 text-blue"><?php echo number_format($total_students); ?></h3>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="glass-card p-4 text-center">
+                    <h6 class="text-muted small text-uppercase fw-bold mb-2">Receipts Issued</h6>
+                    <h3 class="fw-bold mb-0 text-blue"><?php echo number_format($total_payments); ?></h3>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="glass-card p-4 text-center">
+                    <h6 class="text-muted small text-uppercase fw-bold mb-2">Total Revenue</h6>
+                    <h3 class="fw-bold mb-0 text-blue"><?php echo formatCurrency($total_revenue); ?></h3>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="glass-card p-4 text-center">
+                    <h6 class="text-muted small text-uppercase fw-bold mb-2">Academic Year</h6>
+                    <h3 class="fw-bold mb-0 text-blue"><?php echo sanitizeInput($academic_year); ?></h3>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Action Buttons -->
+        <div class="row mt-5">
+            <div class="col-md-6">
+                <a href="?action=logout" class="btn btn-secondary w-100 py-3 border-soft" onclick="return confirm('Are you sure you want to logout?')">
+                    <i class="fas fa-sign-out-alt me-2"></i>Sign Out
+                </a>
+            </div>
+            <div class="col-md-6">
+                <button class="btn btn-danger w-100 py-3 border-soft" onclick="closeApplication()">
+                    <i class="fas fa-power-off me-2"></i>Exit Application
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+<?php include '../includes/footer.php'; ?>
 
-    <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    
     <script>
         function closeApplication() {
             if (confirm('Are you sure you want to close the application?')) {
@@ -285,5 +202,3 @@ try {
             }
         }
     </script>
-</body>
-</html> 

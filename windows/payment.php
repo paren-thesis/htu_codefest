@@ -109,61 +109,35 @@ try {
 }
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo APP_NAME; ?> - Payment Processing</title>
-    <link rel="stylesheet" href="../css/style.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-</head>
-<body>
-    <!-- Header with Logo and Title -->
-    <header class="app-header">
-        <div class="container-fluid">
-            <div class="row align-items-center">
-                <div class="col-md-2">
-                    <img src="../assets/Logo_Worldskills_Ghana.png" alt="HTU Logo" class="logo">
-                </div>
-                <div class="col-md-8 text-center">
-                    <h1 class="app-title"><?php echo APP_NAME; ?></h1>
-                </div>
-                <div class="col-md-2 text-end">
-                    <a href="control.php" class="btn btn-secondary btn-sm">
-                        <i class="fas fa-arrow-left me-1"></i>Back to Control
-                    </a>
-                </div>
-            </div>
-        </div>
-    </header>
+<?php
+$current_page = 'payment';
+$page_title = 'Payment Portal';
+include '../includes/header.php';
+?>
 
-    <!-- Main Content -->
-    <main class="main-content">
-        <div class="container">
-            <div class="row">
-                <div class="col-12">
-                    <h2 class="text-center mb-4" style="color: var(--blue); font-size: 28px; font-weight: bold;">
-                        Payment Processing
-                    </h2>
-                    
-                    <!-- Display Messages -->
-                    <?php if ($error_message): ?>
-                        <div class="alert alert-danger"><?php echo $error_message; ?></div>
-                    <?php endif; ?>
-                    
-                    <?php if ($success_message): ?>
-                        <div class="alert alert-success"><?php echo $success_message; ?></div>
-                    <?php endif; ?>
-                    
-                    <!-- Payment Form - Only for Administrators and Lecturers -->
-                    <?php if (in_array($_SESSION['user_role'], ['administrator', 'lecturer'])): ?>
-                    <div class="card mb-4">
-                        <div class="card-header">
-                            <h5 class="mb-0"><i class="fas fa-credit-card me-2"></i>Process Payment</h5>
-                        </div>
-                        <div class="card-body">
+<div class="row">
+    <div class="col-12">
+        <div class="glass-card mb-4 p-4 text-center">
+            <h2 class="fw-bold text-blue mb-0">Student Payment Portal</h2>
+        </div>
+
+        <?php if ($error_message): ?>
+            <div class="alert alert-danger"><?php echo $error_message; ?></div>
+        <?php endif; ?>
+
+        <?php if ($success_message): ?>
+            <div class="alert alert-success"><?php echo $success_message; ?></div>
+        <?php endif; ?>
+
+        <div class="row g-4">
+            <!-- Payment Form - Only for Administrators and Lecturers -->
+            <?php if (in_array($_SESSION['user_role'], ['administrator', 'lecturer'])): ?>
+            <div class="col-md-5">
+                <div class="glass-card">
+                    <div class="card-header border-0 bg-transparent py-4 ps-4">
+                        <h5 class="mb-0 fw-bold"><i class="fas fa-plus-circle me-2 text-blue"></i>Record Payment</h5>
+                    </div>
+                    <div class="card-body p-4 pt-0">
                             <form method="POST">
                                 <input type="hidden" name="action" value="make_payment">
                                 <div class="row">
@@ -262,17 +236,14 @@ try {
                                             <?php endforeach; ?>
                                         <?php endif; ?>
                                     </tbody>
-                                </table>
-                            </div>
-                        </div>
+                        </table>
                     </div>
                 </div>
             </div>
         </div>
-    </main>
-
-    <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    </div>
+</div>
+<?php include '../includes/footer.php'; ?>
     <script>
         // Handle searchable student selection
         document.getElementById('student_search').addEventListener('input', function(e) {
@@ -290,7 +261,7 @@ try {
                     hiddenInput.value = options[i].getAttribute('data-id');
                     if (feedback) {
                         feedback.textContent = '✓ Student Selected';
-                        feedback.style.color = 'green';
+                        feedback.style.color = 'var(--brand-orange)';
                     }
                     break;
                 }

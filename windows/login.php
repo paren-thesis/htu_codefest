@@ -62,81 +62,57 @@ function handleLogin() {
 }
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo APP_NAME; ?> - Login</title>
-    <link rel="stylesheet" href="../css/style.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body>
-    <!-- Header with Logo and Title -->
-    <header class="app-header">
-        <div class="container-fluid">
-            <div class="row align-items-center">
-                <div class="col-md-2">
-                    <img src="../assets/Logo_Worldskills_Ghana.png" alt="HTU Logo" class="logo">
-                </div>
-                <div class="col-md-8 text-center">
-                    <h1 class="app-title"><?php echo APP_NAME; ?></h1>
-                </div>
-                <div class="col-md-2"></div>
-            </div>
-        </div>
-    </header>
+<?php
+$page_title = 'Login';
+include '../includes/header.php';
+?>
 
-    <!-- Main Content -->
-    <main class="main-content">
-        <div class="container">
-            <div class="row justify-content-center">
-                <div class="col-md-6 col-lg-4">
-                    
-                    <!-- Display Messages -->
-                    <?php if ($error_message): ?>
-                        <div class="alert alert-danger"><?php echo $error_message; ?></div>
-                    <?php endif; ?>
-                    
-                    <?php if ($success_message): ?>
-                        <div class="alert alert-success"><?php echo $success_message; ?></div>
-                    <?php endif; ?>
-                    
-                    <!-- Login Form -->
-                    <div class="form-container">
-                        <h2 class="form-title">Login</h2>
-                        <form method="POST" action="">
-                            <input type="hidden" name="action" value="login">
-                            <div class="mb-3">
-                                <label for="username" class="form-label">Username</label>
-                                <input type="text" class="form-control" id="username" name="username" required>
-                            </div>
-                            <div class="mb-3">
-                                <label for="password" class="form-label">Password</label>
-                                <input type="password" class="form-control" id="password" name="password" required>
-                            </div>
-                            <div class="d-grid mb-3">
-                                <button type="submit" class="btn btn-primary">Login</button>
-                            </div>
-                        </form>
-                        
-                        <!-- Navigation Buttons -->
-                        <div class="row">
-                            <div class="col-6">
-                                <a href="register.php" class="btn btn-secondary w-100">Create Account</a>
-                            </div>
-                            <div class="col-6">
-                                <a href="change_password.php" class="btn btn-secondary w-100">Change Password</a>
-                            </div>
-                        </div>
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="glass-card p-5 mt-5">
+            <div class="text-center mb-4">
+                <div class="brand-icon-wrapper mb-3 mx-auto">
+                    <i class="fas fa-lock text-blue" style="font-size: 2.5rem;"></i>
+                </div>
+                <h2 class="fw-bold text-blue">System Access</h2>
+                <p class="text-muted">Please sign in to continue</p>
+            </div>
+
+            <?php if ($error_message): ?>
+                <div class="alert alert-danger"><?php echo $error_message; ?></div>
+            <?php endif; ?>
+
+            <?php if ($success_message): ?>
+                <div class="alert alert-success"><?php echo $success_message; ?></div>
+            <?php endif; ?>
+
+            <form method="POST">
+                <input type="hidden" name="action" value="login">
+                <div class="mb-4">
+                    <label for="username" class="form-label fw-semibold">Username</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 border-soft"><i class="fas fa-user text-muted"></i></span>
+                        <input type="text" class="form-control border-start-0 border-soft py-2" id="username" name="username" required placeholder="Enter username">
                     </div>
-                    
                 </div>
-            </div>
+                <div class="mb-4">
+                    <label for="password" class="form-label fw-semibold">Password</label>
+                    <div class="input-group">
+                        <span class="input-group-text bg-transparent border-end-0 border-soft"><i class="fas fa-key text-muted"></i></span>
+                        <input type="password" class="form-control border-start-0 border-soft py-2" id="password" name="password" required placeholder="Enter password">
+                    </div>
+                </div>
+                <div class="d-grid gap-2">
+                    <button type="submit" class="btn btn-primary py-2 fw-bold">Login <i class="fas fa-sign-in-alt ms-2"></i></button>
+                    <div class="text-center mt-3">
+                        <p class="mb-0">Don't have an account? <a href="register.php" class="text-blue fw-bold">Register</a></p>
+                        <a href="change_password.php" class="text-muted small">Change Password</a>
+                    </div>
+                </div>
+            </form>
         </div>
-    </main>
+    </div>
+</div>
 
-    <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html> 
+<?php include '../includes/footer.php'; ?>
+ 

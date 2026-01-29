@@ -53,49 +53,24 @@ try {
 }
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo APP_NAME; ?> - Reports</title>
-    <link rel="stylesheet" href="../css/style.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-</head>
-<body>
-    <!-- Header with Logo and Title -->
-    <header class="app-header">
-        <div class="container-fluid">
-            <div class="row align-items-center">
-                <div class="col-md-2">
-                    <img src="../assets/Logo_Worldskills_Ghana.png" alt="HTU Logo" class="logo">
-                </div>
-                <div class="col-md-8 text-center">
-                    <h1 class="app-title"><?php echo APP_NAME; ?></h1>
-                </div>
-                <div class="col-md-2 text-end">
-                    <a href="control.php" class="btn btn-secondary btn-sm">
-                        <i class="fas fa-arrow-left me-1"></i>Back to Control
-                    </a>
-                </div>
-            </div>
-        </div>
-    </header>
+<?php
+$current_page = 'report';
+$page_title = 'Financial Reports';
+include '../includes/header.php';
+?>
 
-    <!-- Main Content -->
-    <main class="main-content">
-        <div class="container">
-            <div class="row">
-                <div class="col-12">
-                    <h2 class="text-center mb-4" style="color: var(--blue); font-size: 28px; font-weight: bold;">
-                        Reports & Analytics
-                    </h2>
-                    
-                    <!-- Display Messages -->
-                    <?php if ($error_message): ?>
-                        <div class="alert alert-danger"><?php echo $error_message; ?></div>
-                    <?php endif; ?>
+<div class="row">
+    <div class="col-12">
+        <div class="glass-card mb-4 p-4 d-flex justify-content-between align-items-center">
+            <h2 class="fw-bold text-blue mb-0">Reports & Analytics</h2>
+            <a href="?export=csv" class="btn btn-primary">
+                <i class="fas fa-file-export me-2"></i>Export CSV
+            </a>
+        </div>
+
+        <?php if ($error_message): ?>
+            <div class="alert alert-danger"><?php echo $error_message; ?></div>
+        <?php endif; ?>
                     
                     <!-- Export Button -->
                     <div class="mb-4 text-end">
@@ -104,58 +79,52 @@ try {
                         </a>
                     </div>
                     
-                    <!-- Payment Summary Table -->
-                    <div class="card">
-                        <div class="card-header">
-                            <h5 class="mb-0"><i class="fas fa-table me-2"></i>Student Payment Summary</h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="table-responsive">
-                                <table class="table table-striped table-hover">
-                                    <thead>
-                                        <tr>
-                                            <th>Index No</th>
-                                            <th>Name</th>
-                                            <th>Email</th>
-                                            <th>Academic Year</th>
-                                            <th>Programme</th>
-                                            <th>Position</th>
-                                            <th>Total Paid</th>
-                                            <th>Payment Count</th>
-                                            <th>Receipt No</th>
-                                            <th>Created At</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
-                                        <?php if (empty($summary)): ?>
-                                            <tr>
-                                                <td colspan="9" class="text-center">No data found.</td>
-                                            </tr>
-                                        <?php else: ?>
-                                            <?php foreach ($summary as $row): ?>
-                                                <tr>
-                                                    <td><?php echo sanitizeInput($row['index_no']); ?></td>
-                                                    <td><?php echo sanitizeInput($row['first_name'] . ' ' . $row['surname']); ?></td>
-                                                    <td><?php echo sanitizeInput($row['email']); ?></td>
-                                                    <td><?php echo sanitizeInput($row['academic_year']); ?></td>
-                                                    <td><?php echo sanitizeInput($row['programme_name']); ?></td>
-                                                    <td><?php echo sanitizeInput($row['position']); ?></td>
-                                                    <td><?php echo formatCurrency($row['total_paid']); ?></td>
-                                                    <td><?php echo sanitizeInput($row['payment_count']); ?></td>
-                                                    <td><small><?php echo sanitizeInput($row['receipt_nos'] ?: 'N/A'); ?></small></td>
-                                                    <td><?php echo sanitizeInput($row['created_at']); ?></td>
-                                                </tr>
-                                            <?php endforeach; ?>
-                                        <?php endif; ?>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+        <!-- Payment Summary Table -->
+        <div class="glass-card overflow-hidden">
+            <div class="card-header border-0 bg-transparent py-4 ps-4">
+                <h5 class="mb-0 fw-bold"><i class="fas fa-table me-2 text-blue"></i>Student Payment Summary</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Index No</th>
+                            <th>Name</th>
+                            <th>Academic Year</th>
+                            <th>Programme</th>
+                            <th>Position</th>
+                            <th>Total Paid (₵)</th>
+                            <th>Payments</th>
+                            <th>Receipt Nos</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php if (empty($summary)): ?>
+                            <tr>
+                                <td colspan="8" class="text-center text-muted py-5">No report data available.</td>
+                            </tr>
+                        <?php else: ?>
+                            <?php foreach ($summary as $row): ?>
+                                <tr>
+                                    <td class="fw-bold text-blue"><?php echo sanitizeInput($row['index_no']); ?></td>
+                                    <td><?php echo sanitizeInput($row['first_name'] . ' ' . $row['surname']); ?></td>
+                                    <td><span class="badge bg-light text-muted fw-normal"><?php echo sanitizeInput($row['academic_year']); ?></span></td>
+                                    <td><?php echo sanitizeInput($row['programme_name']); ?></td>
+                                    <td><?php echo sanitizeInput($row['position']); ?></td>
+                                    <td class="fw-bold"><?php echo number_format($row['total_paid'], 2); ?></td>
+                                    <td><?php echo $row['payment_count']; ?></td>
+                                    <td><small class="text-muted"><?php echo sanitizeInput($row['receipt_nos']); ?></small></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
             </div>
         </div>
-    </main>
+    </div>
+</div>
+
+<?php include '../includes/footer.php'; ?>
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>

@@ -102,96 +102,68 @@ try {
 }
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo APP_NAME; ?> - Register</title>
-    <link rel="stylesheet" href="../css/style.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body>
-    <!-- Header with Logo and Title -->
-    <header class="app-header">
-        <div class="container-fluid">
-            <div class="row align-items-center">
-                <div class="col-md-2">
-                    <img src="../assets/Logo_Worldskills_Ghana.png" alt="HTU Logo" class="logo">
-                </div>
-                <div class="col-md-8 text-center">
-                    <h1 class="app-title"><?php echo APP_NAME; ?></h1>
-                </div>
-                <div class="col-md-2"></div>
-            </div>
-        </div>
-    </header>
+<?php
+$page_title = 'Register Account';
+include '../includes/header.php';
+?>
 
-    <!-- Main Content -->
-    <main class="main-content">
-        <div class="container">
-            <div class="row justify-content-center">
-                <div class="col-md-8 col-lg-6">
-                    
-                    <!-- Display Messages -->
-                    <?php if ($error_message): ?>
-                        <div class="alert alert-danger"><?php echo $error_message; ?></div>
-                    <?php endif; ?>
-                    
-                    <?php if ($success_message): ?>
-                        <div class="alert alert-success"><?php echo $success_message; ?></div>
-                    <?php endif; ?>
-                    
-                    <!-- Registration Form -->
-                    <div class="form-container">
-                        <h2 class="form-title">Create New Account</h2>
-                        <form method="POST" action="">
-                            <input type="hidden" name="action" value="register">
-                            <div class="mb-3">
-                                <label for="new_username" class="form-label">Username</label>
-                                <input type="text" class="form-control" id="new_username" name="new_username" required>
-                            </div>
-                            <div class="mb-3">
-                                <label for="new_email" class="form-label">Email</label>
-                                <input type="email" class="form-control" id="new_email" name="new_email" required>
-                            </div>
-                            <div class="mb-3">
-                                <label for="role" class="form-label">Role</label>
-                                <select class="form-control" id="role" name="role" required>
-    <?php foreach ($roles as $role): ?>
-        <?php if (strtolower($role['role_name']) !== 'lecturer'): ?>
-            <option value="<?php echo $role['role_name']; ?>">
-                <?php echo ucfirst($role['role_name']); ?>
-            </option>
-        <?php endif; ?>
-    <?php endforeach; ?>
-                                </select>
-                            </div>
-                            <div class="mb-3">
-                                <label for="new_password" class="form-label">Password</label>
-                                <input type="password" class="form-control" id="new_password" name="new_password" required>
-                            </div>
-                            <div class="mb-3">
-                                <label for="confirm_password" class="form-label">Confirm Password</label>
-                                <input type="password" class="form-control" id="confirm_password" name="confirm_password" required>
-                            </div>
-                            <div class="d-grid mb-3">
-                                <button type="submit" class="btn btn-primary">Create Account</button>
-                            </div>
-                        </form>
-                        
-                        <!-- Navigation Button -->
-                        <div class="d-grid">
-                            <a href="login.php" class="btn btn-secondary">Back to Login</a>
-                        </div>
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+        <div class="glass-card p-5 mt-4">
+            <div class="text-center mb-4">
+                <i class="fas fa-user-plus text-blue mb-3" style="font-size: 3rem;"></i>
+                <h2 class="fw-bold text-blue">Join HTU Codefest</h2>
+                <p class="text-muted">Create your administrator or student account</p>
+            </div>
+
+            <?php if ($error_message): ?>
+                <div class="alert alert-danger"><?php echo $error_message; ?></div>
+            <?php endif; ?>
+
+            <?php if ($success_message): ?>
+                <div class="alert alert-success"><?php echo $success_message; ?></div>
+            <?php endif; ?>
+
+            <form method="POST">
+                <input type="hidden" name="action" value="register">
+                <div class="row g-3">
+                    <div class="col-md-12">
+                        <label for="new_username" class="form-label fw-semibold">Choose Username</label>
+                        <input type="text" class="form-control py-2" id="new_username" name="new_username" required placeholder="e.g. jdoe2024">
                     </div>
-                    
+                    <div class="col-md-12">
+                        <label for="new_email" class="form-label fw-semibold">Email Address</label>
+                        <input type="email" class="form-control py-2" id="new_email" name="new_email" required placeholder="your@email.com">
+                    </div>
+                    <div class="col-md-12">
+                        <label for="role" class="form-label fw-semibold">Security Role</label>
+                        <select class="form-control py-2" id="role" name="role" required>
+                            <?php foreach ($roles as $role): ?>
+                                <?php if (strtolower($role['role_name']) !== 'lecturer'): ?>
+                                    <option value="<?php echo $role['role_name']; ?>">
+                                        <?php echo ucfirst($role['role_name']); ?>
+                                    </option>
+                                <?php endif; ?>
+                            <?php endforeach; ?>
+                        </select>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="new_password" class="form-label fw-semibold">Password</label>
+                        <input type="password" class="form-control py-2" id="new_password" name="new_password" required>
+                    </div>
+                    <div class="col-md-6">
+                        <label for="confirm_password" class="form-label fw-semibold">Confirm</label>
+                        <input type="password" class="form-control py-2" id="confirm_password" name="confirm_password" required>
+                    </div>
                 </div>
-            </div>
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary py-2 fw-bold">Create Account <i class="fas fa-check-circle ms-2"></i></button>
+                    <a href="login.php" class="btn btn-secondary border-soft py-2">Return to Login</a>
+                </div>
+            </form>
         </div>
-    </main>
+    </div>
+</div>
 
-    <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html> 
+<?php include '../includes/footer.php'; ?>
+ 

@@ -208,155 +208,84 @@ try {
 }
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo APP_NAME; ?> - User Management</title>
-    <link rel="stylesheet" href="../css/style.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-</head>
-<body>
-    <!-- Header with Logo and Title -->
-    <header class="app-header">
-        <div class="container-fluid">
-            <div class="row align-items-center">
-                <div class="col-md-2">
-                    <img src="../assets/Logo_Worldskills_Ghana.png" alt="HTU Logo" class="logo">
-                </div>
-                <div class="col-md-8 text-center">
-                    <h1 class="app-title"><?php echo APP_NAME; ?></h1>
-                </div>
-                <div class="col-md-2 text-end">
-                    <a href="control.php" class="btn btn-secondary btn-sm">
-                        <i class="fas fa-arrow-left me-1"></i>Back to Control
-                    </a>
-                </div>
-            </div>
-        </div>
-    </header>
+<?php
+$current_page = 'users';
+$page_title = 'Account Management';
+include '../includes/header.php';
+?>
 
-    <!-- Main Content -->
-    <main class="main-content">
-        <div class="container">
-            <div class="row">
-                <div class="col-12">
-                    <h2 class="text-center mb-4" style="color: var(--blue); font-size: 28px; font-weight: bold;">
-                        User Management
-                    </h2>
-                    
-                    <!-- Display Messages -->
-                    <?php if ($error_message): ?>
-                        <div class="alert alert-danger"><?php echo $error_message; ?></div>
-                    <?php endif; ?>
-                    
-                    <?php if ($success_message): ?>
-                        <div class="alert alert-success"><?php echo $success_message; ?></div>
-                    <?php endif; ?>
-                    
-                    <!-- Add New User Form -->
-                    <div class="card mb-4">
-                        <div class="card-header">
-                            <h5 class="mb-0"><i class="fas fa-user-plus me-2"></i>Add New User</h5>
-                        </div>
-                        <div class="card-body">
-                            <form method="POST" class="row g-3">
-                                <input type="hidden" name="action" value="add_user">
-                                
-                                <div class="col-md-3">
-                                    <label for="username" class="form-label">Username</label>
-                                    <input type="text" class="form-control" id="username" name="username" required>
-                                </div>
-                                
-                                <div class="col-md-3">
-                                    <label for="email" class="form-label">Email</label>
-                                    <input type="email" class="form-control" id="email" name="email" required>
-                                </div>
-                                
-                                <div class="col-md-2">
-                                    <label for="role" class="form-label">Role</label>
-                                    <select class="form-control" id="role" name="role" required>
-                                        <option value="">Select Role</option>
-                                        <?php foreach ($roles as $role): ?>
-                                            <option value="<?php echo $role['role_name']; ?>">
-                                                <?php echo ucfirst($role['role_name']); ?>
-                                            </option>
-                                        <?php endforeach; ?>
-                                    </select>
-                                </div>
-                                
-                                <div class="col-md-2">
-                                    <label for="password" class="form-label">Password</label>
-                                    <input type="password" class="form-control" id="password" name="password" required>
-                                </div>
-                                
-                                <div class="col-md-2">
-                                    <label class="form-label">&nbsp;</label>
-                                    <button type="submit" class="btn btn-primary w-100">
-                                        <i class="fas fa-plus me-1"></i>Add User
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                    
-                    <!-- Users Table -->
-                    <div class="card">
-                        <div class="card-header">
-                            <h5 class="mb-0"><i class="fas fa-users me-2"></i>All Users</h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="table-responsive">
-                                <table class="table table-striped table-hover">
-                                    <thead>
-                                        <tr>
-                                            <th>Username</th>
-                                            <th>Email</th>
-                                            <th>Role</th>
-                                            <th>Created At</th>
-                                            <th>Actions</th>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
+<div class="row">
+    <div class="col-12">
+        <div class="glass-card mb-4 p-4 d-flex justify-content-between align-items-center">
+            <h2 class="fw-bold text-blue mb-0">System User Accounts</h2>
+            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addUserModal">
+                <i class="fas fa-user-plus me-2"></i>New Account
+            </button>
+        </div>
+
+        <?php if ($error_message): ?>
+            <div class="alert alert-danger"><?php echo $error_message; ?></div>
+        <?php endif; ?>
+
+        <?php if ($success_message): ?>
+            <div class="alert alert-success"><?php echo $success_message; ?></div>
+        <?php endif; ?>
+
+        <!-- Users Table -->
+        <div class="glass-card overflow-hidden">
+            <div class="card-header border-0 bg-transparent py-4 ps-4">
+                <h5 class="mb-0 fw-bold"><i class="fas fa-users me-2 text-blue"></i>Active Staff & Admins</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Date Created</th>
+                            <th class="text-end">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
                                         <?php if (empty($users)): ?>
                                             <tr>
-                                                <td colspan="5" class="text-center">No users found.</td>
+                                                <td colspan="5" class="text-center text-muted py-5">No user accounts found.</td>
                                             </tr>
                                         <?php else: ?>
                                             <?php foreach ($users as $user): ?>
                                                 <tr>
-                                                    <td><?php echo sanitizeInput($user['username']); ?></td>
+                                                    <td class="fw-bold text-blue"><?php echo sanitizeInput($user['username']); ?></td>
                                                     <td><?php echo sanitizeInput($user['email']); ?></td>
                                                     <td>
-                                                        <span class="badge bg-primary">
+                                                        <span class="badge bg-light text-blue border fw-normal">
                                                             <?php echo ucfirst(sanitizeInput($user['role_name'])); ?>
                                                         </span>
                                                     </td>
-                                                    <td><?php echo sanitizeInput($user['created_at']); ?></td>
-                                                    <td>
-                                                        <button class="btn btn-sm btn-outline-primary" onclick="editUser(<?php echo $user['user_id']; ?>, '<?php echo $user['username']; ?>', '<?php echo $user['email']; ?>', '<?php echo $user['role_name']; ?>')">
-                                                            <i class="fas fa-edit"></i>
-                                                        </button>
-                                                        <?php if ($user['user_id'] != $_SESSION['user_id']): ?>
-                                                            <button class="btn btn-sm btn-outline-danger" onclick="deleteUser(<?php echo $user['user_id']; ?>, '<?php echo $user['username']; ?>')">
-                                                                <i class="fas fa-trash"></i>
+                                                    <td><small><?php echo date('M d, Y', strtotime($user['created_at'])); ?></small></td>
+                                                    <td class="text-end">
+                                                        <div class="btn-group">
+                                                            <button class="btn btn-sm btn-outline-primary" onclick="editUser(<?php echo $user['user_id']; ?>, '<?php echo $user['username']; ?>', '<?php echo $user['email']; ?>', '<?php echo $user['role_name']; ?>')">
+                                                                <i class="fas fa-edit"></i>
                                                             </button>
-                                                        <?php endif; ?>
+                                                            <?php if ($user['user_id'] != $_SESSION['user_id']): ?>
+                                                                <button class="btn btn-sm btn-outline-danger" onclick="deleteUser(<?php echo $user['user_id']; ?>, '<?php echo $user['username']; ?>')">
+                                                                    <i class="fas fa-trash"></i>
+                                                                </button>
+                                                            <?php endif; ?>
+                                                        </div>
                                                     </td>
                                                 </tr>
                                             <?php endforeach; ?>
                                         <?php endif; ?>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-                    </div>
-                </div>
+                    </tbody>
+                </table>
             </div>
         </div>
-    </main>
+        </div>
+    </div>
+</div>
+<?php include '../includes/footer.php'; ?>
 
     <!-- Edit User Modal -->
     <div class="modal fade" id="editUserModal" tabindex="-1">

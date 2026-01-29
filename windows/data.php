@@ -387,280 +387,201 @@ try {
 } catch (PDOException $e) {
     $academic_years = [];
 }
+$current_page = 'data';
+$page_title = 'Student Directory';
+include '../includes/header.php';
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo APP_NAME; ?> - Student Data</title>
-    <link rel="stylesheet" href="../css/style.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
-</head>
-<body>
-    <!-- Header with Logo and Title -->
-    <header class="app-header">
-        <div class="container-fluid">
-            <div class="row align-items-center">
-                <div class="col-md-2">
-                    <img src="../assets/Logo_Worldskills_Ghana.png" alt="HTU Logo" class="logo">
-                </div>
-                <div class="col-md-8 text-center">
-                    <h1 class="app-title"><?php echo APP_NAME; ?></h1>
-                </div>
-                <div class="col-md-2 text-end">
-                    <a href="control.php" class="btn btn-secondary btn-sm">
-                        <i class="fas fa-arrow-left me-1"></i>Back to Control
-                    </a>
-                </div>
+<div class="row">
+    <div class="col-12">
+        <div class="glass-card mb-4 p-4 text-center">
+            <h2 class="fw-bold text-blue mb-0">Student Data Management</h2>
+        </div>
+        
+        <!-- Display Messages -->
+        <?php if ($error_message): ?>
+            <div class="alert alert-danger"><?php echo $error_message; ?></div>
+        <?php endif; ?>
+        
+        <?php if ($success_message): ?>
+            <div class="alert alert-success"><?php echo $success_message; ?></div>
+        <?php endif; ?>
+                    
+        <!-- Import CSV Section - Only for Administrators, Supervisors, and Lecturers -->
+        <?php if (!in_array($_SESSION['user_role'], ['student'])): ?>
+        <div class="glass-card mb-4">
+            <div class="card-header border-0 bg-transparent py-4 ps-4">
+                <h5 class="mb-0 fw-bold"><i class="fas fa-upload me-2 text-blue"></i>Import CSV Data</h5>
+            </div>
+            <div class="card-body p-4 pt-0">
+                <form method="POST" enctype="multipart/form-data">
+                    <input type="hidden" name="action" value="import_csv">
+                    <div class="row align-items-end g-3">
+                        <div class="col-md-8">
+                            <label for="csv_file" class="form-label text-muted small text-uppercase fw-bold">Select CSV File</label>
+                            <input type="file" class="form-control" id="csv_file" name="csv_file" accept=".csv" required>
+                            <div class="form-text">Max 5MB. Must include: Name, Index No, Email, Phone, Year, Programme</div>
+                        </div>
+                        <div class="col-md-4">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-file-import me-2"></i>Import Students
+                            </button>
+                        </div>
+                    </div>
+                </form>
             </div>
         </div>
-    </header>
-
-    <!-- Main Content -->
-    <main class="main-content">
-        <div class="container">
-            <div class="row">
-                <div class="col-12">
-                    <h2 class="text-center mb-4" style="color: var(--blue); font-size: 28px; font-weight: bold;">
-                        Student Data Management
-                    </h2>
-                    
-                    <!-- Display Messages -->
-                    <?php if ($error_message): ?>
-                        <div class="alert alert-danger"><?php echo $error_message; ?></div>
-                    <?php endif; ?>
-                    
-                    <?php if ($success_message): ?>
-                        <div class="alert alert-success"><?php echo $success_message; ?></div>
-                    <?php endif; ?>
-                    
-                    <!-- Import CSV Section - Only for Administrators, Supervisors, and Lecturers -->
-                    <?php if (!in_array($_SESSION['user_role'], ['student'])): ?>
-                    <div class="card mb-4">
-                        <div class="card-header">
-                            <h5 class="mb-0"><i class="fas fa-upload me-2"></i>Import CSV Data</h5>
+        <?php else: ?>
+        <!-- Student View Only Message -->
+        <div class="glass-card mb-4 p-4 text-center">
+            <div class="stat-icon bg-blue text-white mx-auto mb-3"><i class="fas fa-eye"></i></div>
+            <h5 class="fw-bold">Student View Mode</h5>
+            <p class="text-muted mb-0">You can browse the directory but cannot modify records.</p>
+        </div>
+        <?php endif; ?>
+        
+        <!-- Search and Filter Section -->
+        <div class="glass-card mb-4 p-4">
+            <form method="GET" class="row align-items-end g-3">
+                <div class="col-md-4">
+                    <label for="search" class="form-label text-muted small text-uppercase fw-bold">Search</label>
+                    <input type="text" class="form-control" id="search" name="search" value="<?php echo $search; ?>" placeholder="Name, Email, Index...">
+                </div>
+                <div class="col-md-3">
+                    <label for="programme" class="form-label text-muted small text-uppercase fw-bold">Programme</label>
+                    <select class="form-control" id="programme" name="programme">
+                        <option value="">All Programmes</option>
+                        <?php foreach ($programmes as $prog): ?>
+                            <option value="<?php echo $prog['programme_id']; ?>" <?php echo $programme_filter == $prog['programme_id'] ? 'selected' : ''; ?>>
+                                <?php echo $prog['programme_name']; ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label for="year" class="form-label text-muted small text-uppercase fw-bold">Academic Year</label>
+                    <select class="form-control" id="year" name="year">
+                        <option value="">All Years</option>
+                        <?php foreach ($academic_years as $academic_year_item): ?>
+                            <option value="<?php echo $academic_year_item['academic_year']; ?>" <?php echo $year_filter == $academic_year_item['academic_year'] ? 'selected' : ''; ?>>
+                                <?php echo $academic_year_item['academic_year']; ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <button type="submit" class="btn btn-primary w-100">
+                        <i class="fas fa-filter"></i> Apply
+                    </button>
+                </div>
+            </form>
+        </div>
+        
+        <!-- Add New Student Section - Only for Administrators, Supervisors, and Lecturers -->
+        <?php if (!in_array($_SESSION['user_role'], ['student'])): ?>
+        <div class="glass-card mb-4">
+            <div class="card-header border-0 bg-transparent py-4 ps-4">
+                <h5 class="mb-0 fw-bold"><i class="fas fa-plus-circle me-2 text-blue"></i>Manual Entry</h5>
+            </div>
+            <div class="card-body p-4 pt-0">
+                <form method="POST">
+                    <input type="hidden" name="action" value="add_student">
+                    <div class="row g-3">
+                        <div class="col-md-3">
+                            <label for="index_no" class="form-label text-muted small text-uppercase fw-bold">Index No *</label>
+                            <input type="text" class="form-control" id="index_no" name="index_no" required>
                         </div>
-                        <div class="card-body">
-                            <form method="POST" enctype="multipart/form-data">
-                                <input type="hidden" name="action" value="import_csv">
-                                <div class="row">
-                                    <div class="col-md-8">
-                                        <div class="mb-3">
-                                            <label for="csv_file" class="form-label">Select CSV File</label>
-                                            <input type="file" class="form-control" id="csv_file" name="csv_file" accept=".csv" required>
-                                            <small class="text-muted">Maximum file size: 5MB. File should contain: Name, Index No, Email, Phone, Academic Year, Programme</small>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-4">
-                                        <div class="d-grid">
-                                            <button type="submit" class="btn btn-primary">
-                                                <i class="fas fa-upload me-2"></i>Import CSV
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </form>
+                        <div class="col-md-3">
+                            <label for="first_name" class="form-label text-muted small text-uppercase fw-bold">First Name *</label>
+                            <input type="text" class="form-control" id="first_name" name="first_name" required>
                         </div>
-                    </div>
-                    <?php else: ?>
-                    <!-- Student View Only Message -->
-                    <div class="card mb-4">
-                        <div class="card-header">
-                            <h5 class="mb-0"><i class="fas fa-eye me-2"></i>Student Data (View Only)</h5>
+                        <div class="col-md-3">
+                            <label for="surname" class="form-label text-muted small text-uppercase fw-bold">Surname</label>
+                            <input type="text" class="form-control" id="surname" name="surname">
                         </div>
-                        <div class="card-body">
-                            <div class="alert alert-info">
-                                <i class="fas fa-info-circle me-2"></i>
-                                <strong>Student Access:</strong> You can view student data but cannot import, add, edit, or delete records. 
-                                Only administrators, supervisors, and lecturers can manage student data.
-                            </div>
+                        <div class="col-md-3">
+                            <label for="email" class="form-label text-muted small text-uppercase fw-bold">Email *</label>
+                            <input type="email" class="form-control" id="email" name="email" required>
                         </div>
-                    </div>
-                    <?php endif; ?>
-                    
-                    <!-- Search and Filter Section -->
-                    <div class="card mb-4">
-                        <div class="card-header">
-                            <h5 class="mb-0"><i class="fas fa-search me-2"></i>Search & Filter</h5>
+                        <div class="col-md-3">
+                            <label for="phone" class="form-label text-muted small text-uppercase fw-bold">Phone</label>
+                            <input type="text" class="form-control" id="phone" name="phone">
                         </div>
-                        <div class="card-body">
-                            <form method="GET" class="row">
-                                <div class="col-md-4">
-                                    <div class="mb-3">
-                                        <label for="search" class="form-label">Search</label>
-                                        <input type="text" class="form-control" id="search" name="search" 
-                                               value="<?php echo $search; ?>" placeholder="Search by name, index, email...">
-                                    </div>
-                                </div>
-                                <div class="col-md-3">
-                                    <div class="mb-3">
-                                        <label for="programme" class="form-label">Programme</label>
-                                        <select class="form-control" id="programme" name="programme">
-                                            <option value="">All Programmes</option>
-                                            <?php foreach ($programmes as $prog): ?>
-                                                <option value="<?php echo $prog['programme_id']; ?>" 
-                                                        <?php echo $programme_filter == $prog['programme_id'] ? 'selected' : ''; ?>>
-                                                    <?php echo $prog['programme_name']; ?>
-                                                </option>
-                                            <?php endforeach; ?>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="col-md-3">
-                                    <div class="mb-3">
-                                        <label for="year" class="form-label">Academic Year</label>
-                                        <select class="form-control" id="year" name="year">
-                                            <option value="">All Years</option>
-                                            <?php foreach ($academic_years as $year): ?>
-                                                <option value="<?php echo $year['academic_year']; ?>" 
-                                                        <?php echo $year_filter == $year['academic_year'] ? 'selected' : ''; ?>>
-                                                    <?php echo $year['academic_year']; ?>
-                                                </option>
-                                            <?php endforeach; ?>
-                                        </select>
-                                    </div>
-                                </div>
-                                <div class="col-md-2">
-                                    <div class="d-grid">
-                                        <button type="submit" class="btn btn-secondary">
-                                            <i class="fas fa-search me-2"></i>Search
-                                        </button>
-                                    </div>
-                                </div>
-                            </form>
+                        <div class="col-md-3">
+                            <label for="academic_year_form" class="form-label text-muted small text-uppercase fw-bold">Academic Year</label>
+                            <input type="text" class="form-control" id="academic_year_form" name="academic_year" value="<?php echo getCurrentAcademicYear(); ?>">
+                        </div>
+                        <div class="col-md-3">
+                            <label for="programme_id" class="form-label text-muted small text-uppercase fw-bold">Programme</label>
+                            <select class="form-control" id="programme_id" name="programme_id">
+                                <option value="">Select Programme</option>
+                                <?php foreach ($programmes as $prog): ?>
+                                    <option value="<?php echo $prog['programme_id']; ?>"><?php echo $prog['programme_name']; ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+                        <div class="col-md-3 d-flex align-items-end">
+                            <button type="submit" class="btn btn-secondary w-100">
+                                <i class="fas fa-user-plus me-2"></i>Save Student
+                            </button>
                         </div>
                     </div>
-                    
-                    <!-- Add New Student Section - Only for Administrators, Supervisors, and Lecturers -->
-                    <?php if (!in_array($_SESSION['user_role'], ['student'])): ?>
-                    <div class="card mb-4">
-                        <div class="card-header">
-                            <h5 class="mb-0"><i class="fas fa-plus me-2"></i>Add New Student</h5>
-                        </div>
-                        <div class="card-body">
-                            <form method="POST">
-                                <input type="hidden" name="action" value="add_student">
-                                <div class="row">
-                                    <div class="col-md-3">
-                                        <div class="mb-3">
-                                            <label for="index_no" class="form-label">Index No *</label>
-                                            <input type="text" class="form-control" id="index_no" name="index_no" required>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <div class="mb-3">
-                                            <label for="first_name" class="form-label">First Name *</label>
-                                            <input type="text" class="form-control" id="first_name" name="first_name" required>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <div class="mb-3">
-                                            <label for="surname" class="form-label">Surname</label>
-                                            <input type="text" class="form-control" id="surname" name="surname">
-                                        </div>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <div class="mb-3">
-                                            <label for="email" class="form-label">Email *</label>
-                                            <input type="email" class="form-control" id="email" name="email" required>
-                                        </div>
-                                    </div>
-                                </div>
-                                <div class="row">
-                                    <div class="col-md-3">
-                                        <div class="mb-3">
-                                            <label for="phone" class="form-label">Phone</label>
-                                            <input type="text" class="form-control" id="phone" name="phone">
-                                        </div>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <div class="mb-3">
-                                            <label for="academic_year" class="form-label">Academic Year</label>
-                                            <input type="text" class="form-control" id="academic_year" name="academic_year" 
-                                                   value="<?php echo getCurrentAcademicYear(); ?>">
-                                        </div>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <div class="mb-3">
-                                            <label for="programme_id" class="form-label">Programme</label>
-                                            <select class="form-control" id="programme_id" name="programme_id">
-                                                <option value="">Select Programme</option>
-                                                <?php foreach ($programmes as $prog): ?>
-                                                    <option value="<?php echo $prog['programme_id']; ?>">
-                                                        <?php echo $prog['programme_name']; ?>
-                                                    </option>
-                                                <?php endforeach; ?>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-3">
-                                        <div class="d-grid">
-                                            <button type="submit" class="btn btn-primary">
-                                                <i class="fas fa-plus me-2"></i>Add Student
-                                            </button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </form>
-                        </div>
-                    </div>
-                    <?php endif; ?>
-                    
-                    <!-- Students Table -->
-                    <div class="card">
-                        <div class="card-header">
-                            <h5 class="mb-0"><i class="fas fa-users me-2"></i>Student Records (<?php echo count($students); ?>)</h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="table-responsive">
-                                <table class="table table-striped table-hover">
-                                    <thead>
-                                        <tr>
-                                            <th>Index No</th>
-                                            <th>Name</th>
-                                            <th>Email</th>
-                                            <th>Phone</th>
-                                            <th>Programme</th>
-                                            <th>Academic Year</th>
-                                            <?php if (!in_array($_SESSION['user_role'], ['student'])): ?>
-                                            <th>Actions</th>
-                                            <?php endif; ?>
-                                        </tr>
-                                    </thead>
-                                    <tbody>
+                </form>
+            </div>
+        </div>
+        <?php endif; ?>
+        
+        <!-- Students Table -->
+        <div class="glass-card overflow-hidden">
+            <div class="card-header border-0 bg-transparent py-4 ps-4">
+                <h5 class="mb-0 fw-bold"><i class="fas fa-list me-2 text-blue"></i>Directory Index (<?php echo count($students); ?>)</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead>
+                        <tr>
+                            <th>Index No</th>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Programme</th>
+                            <th>Year</th>
+                            <?php if (!in_array($_SESSION['user_role'], ['student'])): ?>
+                            <th class="text-end">Actions</th>
+                            <?php endif; ?>
+                        </tr>
+                    </thead>
+                    <tbody>
                                         <?php if (empty($students)): ?>
                                             <tr>
-                                                <td colspan="<?php echo in_array($_SESSION['user_role'], ['student']) ? '6' : '7'; ?>" class="text-center">No students found.</td>
+                                                <td colspan="<?php echo in_array($_SESSION['user_role'], ['student']) ? '5' : '6'; ?>" class="text-center text-muted py-5">No students found matching your criteria.</td>
                                             </tr>
                                         <?php else: ?>
                                             <?php foreach ($students as $student): ?>
                                                 <tr>
-                                                    <td><?php echo sanitizeInput($student['index_no']); ?></td>
+                                                    <td class="fw-bold text-blue"><?php echo sanitizeInput($student['index_no']); ?></td>
                                                     <td><?php echo sanitizeInput($student['first_name'] . ' ' . $student['surname']); ?></td>
                                                     <td><?php echo sanitizeInput($student['email']); ?></td>
-                                                    <td><?php echo sanitizeInput($student['phone']); ?></td>
                                                     <td><?php echo sanitizeInput($student['programme_name']); ?></td>
-                                                    <td><?php echo sanitizeInput($student['academic_year']); ?></td>
+                                                    <td><span class="badge bg-light text-muted fw-normal"><?php echo sanitizeInput($student['academic_year']); ?></span></td>
                                                     <?php if (!in_array($_SESSION['user_role'], ['student'])): ?>
-                                                    <td>
-                                                        <button class="btn btn-sm btn-primary" onclick="editStudent(
-                                                            <?php echo $student['student_id']; ?>,
-                                                            '<?php echo addslashes($student['index_no']); ?>',
-                                                            '<?php echo addslashes($student['first_name']); ?>',
-                                                            '<?php echo addslashes($student['surname']); ?>',
-                                                            '<?php echo addslashes($student['email']); ?>',
-                                                            '<?php echo addslashes($student['phone']); ?>',
-                                                            '<?php echo addslashes($student['academic_year']); ?>',
-                                                            '<?php echo addslashes($student['programme_id']); ?>'
-                                                        )">
-                                                            <i class="fas fa-edit"></i>
-                                                        </button>
-                                                        <button class="btn btn-sm btn-danger" onclick="deleteStudent(<?php echo $student['student_id']; ?>)">
-                                                            <i class="fas fa-trash"></i>
-                                                        </button>
+                                                    <td class="text-end">
+                                                        <div class="btn-group">
+                                                            <button class="btn btn-sm btn-outline-primary" onclick="editStudent(
+                                                                <?php echo $student['student_id']; ?>,
+                                                                '<?php echo addslashes($student['index_no']); ?>',
+                                                                '<?php echo addslashes($student['first_name']); ?>',
+                                                                '<?php echo addslashes($student['surname']); ?>',
+                                                                '<?php echo addslashes($student['email']); ?>',
+                                                                '<?php echo addslashes($student['phone']); ?>',
+                                                                '<?php echo addslashes($student['academic_year']); ?>',
+                                                                '<?php echo addslashes($student['programme_id']); ?>'
+                                                            )">
+                                                                <i class="fas fa-edit"></i>
+                                                            </button>
+                                                            <button class="btn btn-sm btn-outline-danger" onclick="deleteStudent(<?php echo $student['student_id']; ?>)">
+                                                                <i class="fas fa-trash"></i>
+                                                            </button>
+                                                        </div>
                                                     </td>
                                                     <?php endif; ?>
                                                 </tr>
@@ -728,13 +649,7 @@ try {
                             </div>
                         </div>
                     </div>
-                </div>
-            </div>
-        </div>
-    </main>
-
-    <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<?php include '../includes/footer.php'; ?>
     
     <script>
         function editStudent(studentId, indexNo, firstName, surname, email, phone, academicYear, programmeId) {
@@ -768,5 +683,3 @@ try {
             }
         }
     </script>
-</body>
-</html>

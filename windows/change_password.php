@@ -69,84 +69,57 @@ function handlePasswordChange() {
 }
 ?>
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo APP_NAME; ?> - Change Password</title>
-    <link rel="stylesheet" href="../css/style.css">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body>
-    <!-- Header with Logo and Title -->
-    <header class="app-header">
-        <div class="container-fluid">
-            <div class="row align-items-center">
-                <div class="col-md-2">
-                    <img src="../assets/Logo_Worldskills_Ghana.png" alt="HTU Logo" class="logo">
-                </div>
-                <div class="col-md-8 text-center">
-                    <h1 class="app-title"><?php echo APP_NAME; ?></h1>
-                </div>
-                <div class="col-md-2"></div>
-            </div>
-        </div>
-    </header>
+<?php
+$page_title = 'Update Password';
+include '../includes/header.php';
+?>
 
-    <!-- Main Content -->
-    <main class="main-content">
-        <div class="container">
-            <div class="row justify-content-center">
-                <div class="col-md-8 col-lg-6">
-                    
-                    <!-- Display Messages -->
-                    <?php if ($error_message): ?>
-                        <div class="alert alert-danger"><?php echo $error_message; ?></div>
-                    <?php endif; ?>
-                    
-                    <?php if ($success_message): ?>
-                        <div class="alert alert-success"><?php echo $success_message; ?></div>
-                    <?php endif; ?>
-                    
-                    <!-- Password Change Form -->
-                    <div class="form-container">
-                        <h2 class="form-title">Change Password</h2>
-                        <form method="POST" action="">
-                            <input type="hidden" name="action" value="change_password">
-                            <div class="mb-3">
-                                <label for="change_username" class="form-label">Username</label>
-                                <input type="text" class="form-control" id="change_username" name="change_username" required>
-                            </div>
-                            <div class="mb-3">
-                                <label for="current_password" class="form-label">Current Password</label>
-                                <input type="password" class="form-control" id="current_password" name="current_password" required>
-                            </div>
-                            <div class="mb-3">
-                                <label for="new_password_change" class="form-label">New Password</label>
-                                <input type="password" class="form-control" id="new_password_change" name="new_password_change" required>
-                            </div>
-                            <div class="mb-3">
-                                <label for="confirm_new_password" class="form-label">Confirm New Password</label>
-                                <input type="password" class="form-control" id="confirm_new_password" name="confirm_new_password" required>
-                            </div>
-                            <div class="d-grid mb-3">
-                                <button type="submit" class="btn btn-primary">Change Password</button>
-                            </div>
-                        </form>
-                        
-                        <!-- Navigation Button -->
-                        <div class="d-grid">
-                            <a href="login.php" class="btn btn-secondary">Back to Login</a>
-                        </div>
+<div class="row justify-content-center">
+    <div class="col-md-7 col-lg-5">
+        <div class="glass-card p-5 mt-4">
+            <div class="text-center mb-4">
+                <i class="fas fa-shield-alt text-blue mb-3" style="font-size: 3rem;"></i>
+                <h2 class="fw-bold text-blue">Security Settings</h2>
+                <p class="text-muted">Update your account credentials</p>
+            </div>
+
+            <?php if ($error_message): ?>
+                <div class="alert alert-danger"><?php echo $error_message; ?></div>
+            <?php endif; ?>
+
+            <?php if ($success_message): ?>
+                <div class="alert alert-success"><?php echo $success_message; ?></div>
+            <?php endif; ?>
+
+            <form method="POST">
+                <input type="hidden" name="action" value="change_password">
+                <div class="mb-4">
+                    <label for="change_username" class="form-label fw-semibold">Verify Username</label>
+                    <input type="text" class="form-control py-2" id="change_username" name="change_username" required placeholder="Your current username">
+                </div>
+                <div class="mb-4">
+                    <label for="current_password" class="form-label fw-semibold">Current Password</label>
+                    <input type="password" class="form-control py-2" id="current_password" name="current_password" required>
+                </div>
+                <hr class="my-4 border-soft">
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label for="new_password_change" class="form-label fw-semibold">New Password</label>
+                        <input type="password" class="form-control py-2" id="new_password_change" name="new_password_change" required>
                     </div>
-                    
+                    <div class="col-md-6">
+                        <label for="confirm_new_password" class="form-label fw-semibold">Confirm New</label>
+                        <input type="password" class="form-control py-2" id="confirm_new_password" name="confirm_new_password" required>
+                    </div>
                 </div>
-            </div>
+                <div class="d-grid gap-2 mt-4">
+                    <button type="submit" class="btn btn-primary py-2 fw-bold">Update Password <i class="fas fa-key ms-2"></i></button>
+                    <a href="login.php" class="btn btn-secondary border-soft py-2">Cancel</a>
+                </div>
+            </form>
         </div>
-    </main>
+    </div>
+</div>
 
-    <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html> 
+<?php include '../includes/footer.php'; ?>
+ 
