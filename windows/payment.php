@@ -162,7 +162,7 @@ include '../includes/header.php';
                                     <input type="date" class="form-control" id="payment_date" name="payment_date" value="<?php echo date('Y-m-d'); ?>" required>
                                 </div>
                                 <div class="col-md-2">
-                                    <label for="academic_year" class="form-label text-label-bold small text-uppercase">Year</label>
+                                    <label for="academic_year" class="form-label text-label-bold small text-uppercase">Academic Year</label>
                                     <input type="text" class="form-control" id="academic_year" name="academic_year" value="<?php echo getCurrentAcademicYear(); ?>" required>
                                 </div>
                                 <div class="col-md-2 d-flex align-items-end">

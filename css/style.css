@@ -216,6 +216,9 @@ body {
     letter-spacing: 0.5px;
 }
 
+.text-blue { color: var(--brand-blue) !important; }
+.text-orange { color: var(--brand-orange) !important; }
+
 .badge-outline-blue {
     background: rgba(5, 5, 137, 0.1);
     color: var(--brand-blue);
