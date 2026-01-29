@@ -69,7 +69,7 @@ include '../includes/header.php';
 
 <div class="row justify-content-center">
     <div class="col-md-5">
-        <div class="glass-card p-5 mt-5">
+        <div class="glass-card p-5">
             <div class="text-center mb-4">
                 <div class="brand-icon-wrapper mb-3 mx-auto">
                     <i class="fas fa-lock text-blue" style="font-size: 2.5rem;"></i>

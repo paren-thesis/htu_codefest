@@ -418,7 +418,7 @@ include '../includes/header.php';
                     <input type="hidden" name="action" value="import_csv">
                     <div class="row align-items-end g-3">
                         <div class="col-md-8">
-                            <label for="csv_file" class="form-label text-muted small text-uppercase fw-bold">Select CSV File</label>
+                            <label for="csv_file" class="form-label text-label-bold small text-uppercase">Select CSV File</label>
                             <input type="file" class="form-control" id="csv_file" name="csv_file" accept=".csv" required>
                             <div class="form-text">Max 5MB. Must include: Name, Index No, Email, Phone, Year, Programme</div>
                         </div>
@@ -444,11 +444,11 @@ include '../includes/header.php';
         <div class="glass-card mb-4 p-4">
             <form method="GET" class="row align-items-end g-3">
                 <div class="col-md-4">
-                    <label for="search" class="form-label text-muted small text-uppercase fw-bold">Search</label>
+                    <label for="search" class="form-label text-label-bold small text-uppercase">Search</label>
                     <input type="text" class="form-control" id="search" name="search" value="<?php echo $search; ?>" placeholder="Name, Email, Index...">
                 </div>
                 <div class="col-md-3">
-                    <label for="programme" class="form-label text-muted small text-uppercase fw-bold">Programme</label>
+                    <label for="programme" class="form-label text-label-bold small text-uppercase">Programme</label>
                     <select class="form-control" id="programme" name="programme">
                         <option value="">All Programmes</option>
                         <?php foreach ($programmes as $prog): ?>
@@ -459,7 +459,7 @@ include '../includes/header.php';
                     </select>
                 </div>
                 <div class="col-md-3">
-                    <label for="year" class="form-label text-muted small text-uppercase fw-bold">Academic Year</label>
+                    <label for="year" class="form-label text-label-bold small text-uppercase">Academic Year</label>
                     <select class="form-control" id="year" name="year">
                         <option value="">All Years</option>
                         <?php foreach ($academic_years as $academic_year_item): ?>
@@ -488,31 +488,31 @@ include '../includes/header.php';
                     <input type="hidden" name="action" value="add_student">
                     <div class="row g-3">
                         <div class="col-md-3">
-                            <label for="index_no" class="form-label text-muted small text-uppercase fw-bold">Index No *</label>
+                            <label for="index_no" class="form-label text-label-bold small text-uppercase">Index No *</label>
                             <input type="text" class="form-control" id="index_no" name="index_no" required>
                         </div>
                         <div class="col-md-3">
-                            <label for="first_name" class="form-label text-muted small text-uppercase fw-bold">First Name *</label>
+                            <label for="first_name" class="form-label text-label-bold small text-uppercase">First Name *</label>
                             <input type="text" class="form-control" id="first_name" name="first_name" required>
                         </div>
                         <div class="col-md-3">
-                            <label for="surname" class="form-label text-muted small text-uppercase fw-bold">Surname</label>
+                            <label for="surname" class="form-label text-label-bold small text-uppercase">Surname</label>
                             <input type="text" class="form-control" id="surname" name="surname">
                         </div>
                         <div class="col-md-3">
-                            <label for="email" class="form-label text-muted small text-uppercase fw-bold">Email *</label>
+                            <label for="email" class="form-label text-label-bold small text-uppercase">Email *</label>
                             <input type="email" class="form-control" id="email" name="email" required>
                         </div>
                         <div class="col-md-3">
-                            <label for="phone" class="form-label text-muted small text-uppercase fw-bold">Phone</label>
+                            <label for="phone" class="form-label text-label-bold small text-uppercase">Phone</label>
                             <input type="text" class="form-control" id="phone" name="phone">
                         </div>
                         <div class="col-md-3">
-                            <label for="academic_year_form" class="form-label text-muted small text-uppercase fw-bold">Academic Year</label>
+                            <label for="academic_year_form" class="form-label text-label-bold small text-uppercase">Academic Year</label>
                             <input type="text" class="form-control" id="academic_year_form" name="academic_year" value="<?php echo getCurrentAcademicYear(); ?>">
                         </div>
                         <div class="col-md-3">
-                            <label for="programme_id" class="form-label text-muted small text-uppercase fw-bold">Programme</label>
+                            <label for="programme_id" class="form-label text-label-bold small text-uppercase">Programme</label>
                             <select class="form-control" id="programme_id" name="programme_id">
                                 <option value="">Select Programme</option>
                                 <?php foreach ($programmes as $prog): ?>

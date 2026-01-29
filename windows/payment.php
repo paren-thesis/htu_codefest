@@ -132,111 +132,101 @@ include '../includes/header.php';
         <div class="row g-4">
             <!-- Payment Form - Only for Administrators and Lecturers -->
             <?php if (in_array($_SESSION['user_role'], ['administrator', 'lecturer'])): ?>
-            <div class="col-md-5">
-                <div class="glass-card">
+            <div class="col-12">
+                <div class="glass-card mb-4">
                     <div class="card-header border-0 bg-transparent py-4 ps-4">
-                        <h5 class="mb-0 fw-bold"><i class="fas fa-plus-circle me-2 text-blue"></i>Record Payment</h5>
+                        <h5 class="mb-0 fw-bold"><i class="fas fa-plus-circle me-2 text-blue"></i>Record New Payment</h5>
                     </div>
                     <div class="card-body p-4 pt-0">
-                            <form method="POST">
-                                <input type="hidden" name="action" value="make_payment">
-                                <div class="row">
-                                    <div class="col-md-4">
-                                        <div class="mb-3">
-                                            <label for="student_search" class="form-label">Find Student (Index No or Name)</label>
-                                            <input type="text" class="form-control" id="student_search" list="student_list" placeholder="Start typing name or index..." autocomplete="off">
-                                            <datalist id="student_list">
-                                                <?php foreach ($students as $student): ?>
-                                                    <option data-id="<?php echo $student['student_id']; ?>" 
-                                                            value="<?php echo $student['index_no'] . ' - ' . $student['first_name'] . ' ' . $student['surname']; ?>">
-                                                <?php endforeach; ?>
-                                            </datalist>
-                                            <input type="hidden" name="student_id" id="student_id" required>
-                                            <small id="selection_feedback" class="d-block mt-1"></small>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2">
-                                        <div class="mb-3">
-                                            <label for="amount" class="form-label">Amount (GH₵)</label>
-                                            <input type="number" step="0.01" min="0" class="form-control" id="amount" name="amount" required>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2">
-                                        <div class="mb-3">
-                                            <label for="payment_date" class="form-label">Date</label>
-                                            <input type="date" class="form-control" id="payment_date" name="payment_date" value="<?php echo date('Y-m-d'); ?>" required>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2">
-                                        <div class="mb-3">
-                                            <label for="academic_year" class="form-label">Academic Year</label>
-                                            <input type="text" class="form-control" id="academic_year" name="academic_year" value="<?php echo getCurrentAcademicYear(); ?>" required>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-2 d-flex align-items-end">
-                                        <div class="d-grid w-100">
-                                            <button type="submit" class="btn btn-primary">
-                                                <i class="fas fa-credit-card me-2"></i>Pay
-                                            </button>
-                                        </div>
-                                    </div>
+                        <form method="POST">
+                            <input type="hidden" name="action" value="make_payment">
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label for="student_search" class="form-label text-label-bold small text-uppercase">Find Student</label>
+                                    <input type="text" class="form-control" id="student_search" list="student_list" placeholder="Index No or Name..." autocomplete="off">
+                                    <datalist id="student_list">
+                                        <?php foreach ($students as $student): ?>
+                                            <option data-id="<?php echo $student['student_id']; ?>" 
+                                                    value="<?php echo $student['index_no'] . ' - ' . $student['first_name'] . ' ' . $student['surname']; ?>">
+                                        <?php endforeach; ?>
+                                    </datalist>
+                                    <input type="hidden" name="student_id" id="student_id" required>
+                                    <small id="selection_feedback" class="d-block mt-1"></small>
                                 </div>
-                            </form>
-                        </div>
-                    </div>
-                    <?php else: ?>
-                    <!-- Supervisor View Only Message -->
-                    <div class="card mb-4">
-                        <div class="card-header">
-                            <h5 class="mb-0"><i class="fas fa-eye me-2"></i>Payment History (View Only)</h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="alert alert-info">
-                                <i class="fas fa-info-circle me-2"></i>
-                                <strong>Supervisor Access:</strong> You can view payment history but cannot process new payments. 
-                                Only administrators and cashiers can process payments.
+                                <div class="col-md-2">
+                                    <label for="amount" class="form-label text-label-bold small text-uppercase">Amount (GH₵)</label>
+                                    <input type="number" step="0.01" min="0" class="form-control" id="amount" name="amount" required>
+                                </div>
+                                <div class="col-md-2">
+                                    <label for="payment_date" class="form-label text-label-bold small text-uppercase">Date</label>
+                                    <input type="date" class="form-control" id="payment_date" name="payment_date" value="<?php echo date('Y-m-d'); ?>" required>
+                                </div>
+                                <div class="col-md-2">
+                                    <label for="academic_year" class="form-label text-label-bold small text-uppercase">Year</label>
+                                    <input type="text" class="form-control" id="academic_year" name="academic_year" value="<?php echo getCurrentAcademicYear(); ?>" required>
+                                </div>
+                                <div class="col-md-2 d-flex align-items-end">
+                                    <button type="submit" class="btn btn-primary w-100">
+                                        <i class="fas fa-credit-card me-2"></i>Process
+                                    </button>
+                                </div>
                             </div>
-                        </div>
+                        </form>
                     </div>
-                    <?php endif; ?>
-                    
-                    <!-- Payment History Table -->
-                    <div class="card">
-                        <div class="card-header">
-                            <h5 class="mb-0"><i class="fas fa-history me-2"></i>Recent Payments</h5>
-                        </div>
-                        <div class="card-body">
-                            <div class="table-responsive">
-                                <table class="table table-striped table-hover">
-                                    <thead>
+                </div>
+            </div>
+            <?php else: ?>
+            <div class="col-12">
+                <div class="glass-card mb-4 p-4 text-center">
+                    <div class="stat-icon bg-blue text-white mx-auto mb-3"><i class="fas fa-eye"></i></div>
+                    <h5 class="fw-bold">Payment History (View Only)</h5>
+                    <p class="text-muted mb-0">Supervisor access enabled. You can view history but cannot process new payments.</p>
+                </div>
+            </div>
+            <?php endif; ?>
+            
+            <!-- Payment History Table -->
+            <div class="col-12">
+                <div class="glass-card">
+                    <div class="card-header border-0 bg-transparent py-4 ps-4">
+                        <h5 class="mb-0 fw-bold"><i class="fas fa-history me-2 text-blue"></i>Recent Transaction History</h5>
+                    </div>
+                    <div class="card-body p-4 pt-0">
+                        <div class="table-responsive">
+                            <table class="table table-hover align-middle">
+                                <thead>
+                                    <tr>
+                                        <th class="text-label-bold small text-uppercase">Receipt No</th>
+                                        <th class="text-label-bold small text-uppercase">Student Detail</th>
+                                        <th class="text-label-bold small text-uppercase">Amount</th>
+                                        <th class="text-label-bold small text-uppercase">Date</th>
+                                        <th class="text-label-bold small text-uppercase">Academic Year</th>
+                                        <th class="text-label-bold small text-uppercase">Lecturer</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <?php if (empty($payments)): ?>
                                         <tr>
-                                            <th>Receipt No</th>
-                                            <th>Student</th>
-                                            <th>Amount</th>
-                                            <th>Date</th>
-                                            <th>Academic Year</th>
-                                            <th>Lecturer</th>
+                                            <td colspan="6" class="text-center py-5 text-muted">No transaction history found for this session.</td>
                                         </tr>
-                                    </thead>
-                                    <tbody>
-                                        <?php if (empty($payments)): ?>
+                                    <?php else: ?>
+                                        <?php foreach ($payments as $payment): ?>
                                             <tr>
-                                                <td colspan="6" class="text-center">No payments found.</td>
+                                                <td class="fw-bold text-blue"><?php echo sanitizeInput($payment['receipt_no']); ?></td>
+                                                <td>
+                                                    <div class="fw-bold"><?php echo sanitizeInput($payment['first_name'] . ' ' . $payment['surname']); ?></div>
+                                                    <small class="text-muted"><?php echo sanitizeInput($payment['index_no']); ?></small>
+                                                </td>
+                                                <td class="fw-bold"><?php echo formatCurrency($payment['amount']); ?></td>
+                                                <td><i class="far fa-calendar-alt me-1 text-muted"></i> <?php echo date('M d, Y', strtotime($payment['payment_date'])); ?></td>
+                                                <td><span class="badge bg-light text-blue border fw-normal"><?php echo sanitizeInput($payment['academic_year']); ?></span></td>
+                                                <td><small><?php echo sanitizeInput($payment['lecturer']); ?></small></td>
                                             </tr>
-                                        <?php else: ?>
-                                            <?php foreach ($payments as $payment): ?>
-                                                <tr>
-                                                    <td><?php echo sanitizeInput($payment['receipt_no']); ?></td>
-                                                    <td><?php echo sanitizeInput($payment['index_no'] . ' - ' . $payment['first_name'] . ' ' . $payment['surname']); ?></td>
-                                                    <td><?php echo formatCurrency($payment['amount']); ?></td>
-                                                    <td><?php echo sanitizeInput($payment['payment_date']); ?></td>
-                                                    <td><?php echo sanitizeInput($payment['academic_year']); ?></td>
-                                                    <td><?php echo sanitizeInput($payment['lecturer']); ?></td>
-                                                </tr>
-                                            <?php endforeach; ?>
-                                        <?php endif; ?>
-                                    </tbody>
-                        </table>
+                                        <?php endforeach; ?>
+                                    <?php endif; ?>
+                                </tbody>
+                            </table>
+                        </div>
                     </div>
                 </div>
             </div>

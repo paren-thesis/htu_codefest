@@ -25,65 +25,97 @@
     <link rel="stylesheet" href="../css/style.css">
 </head>
 <body class="bg-light">
-    <!-- Main App Header -->
-    <header class="glass-nav sticky-top">
-        <div class="container d-flex justify-content-between align-items-center py-2">
-            <div class="d-flex align-items-center">
-                <img src="../assets/logo.png" alt="HTU Logo" class="logo me-3" onerror="this.src='https://via.placeholder.com/50?text=HTU'">
-                <h1 class="app-title mb-0">Codefest <span class="fw-light">2025</span></h1>
+    <?php $is_logged_in = isLoggedIn(); ?>
+    
+    <div class="app-wrapper">
+        <?php if ($is_logged_in): ?>
+        <!-- Collapsible Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-header">
+                <h1 class="sidebar-title">Dues <span class="fw-light">Manager</span></h1>
+                <button class="sidebar-toggle" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
             </div>
             
-            <div class="user-badge d-none d-md-flex align-items-center">
-                <div class="text-end me-3">
-                    <div class="fw-bold"><?php echo $_SESSION['username'] ?? 'User'; ?></div>
-                    <small class="text-uppercase opacity-75"><?php echo $_SESSION['user_role'] ?? 'Guest'; ?></small>
+            <div class="sidebar-nav">
+                <div class="px-4 mb-4 d-flex align-items-center sidebar-user-info">
+                    <div class="avatar-circle me-3">
+                        <?php echo strtoupper(substr($_SESSION['username'] ?? 'U', 0, 1)); ?>
+                    </div>
+                    <div class="sidebar-user-details">
+                        <div class="fw-bold small"><?php echo $_SESSION['username'] ?? 'User'; ?></div>
+                        <div class="text-uppercase opacity-50" style="font-size: 0.65rem; letter-spacing: 1px;">
+                            <?php echo $_SESSION['user_role'] ?? 'Guest'; ?>
+                        </div>
+                    </div>
                 </div>
-                <div class="avatar-circle">
-                    <?php echo strtoupper(substr($_SESSION['username'] ?? 'U', 0, 1)); ?>
+
+                <a href="control.php" class="sidebar-link <?php echo ($current_page == 'control') ? 'active' : ''; ?>">
+                    <i class="fas fa-th-large icon-dashboard"></i>
+                    <span>Dashboard</span>
+                </a>
+                <a href="data.php" class="sidebar-link <?php echo ($current_page == 'data') ? 'active' : ''; ?>">
+                    <i class="fas fa-users icon-students"></i>
+                    <span>Students</span>
+                </a>
+                <a href="payment.php" class="sidebar-link <?php echo ($current_page == 'payment') ? 'active' : ''; ?>">
+                    <i class="fas fa-credit-card icon-payments"></i>
+                    <span>Payments</span>
+                </a>
+                <a href="report.php" class="sidebar-link <?php echo ($current_page == 'report') ? 'active' : ''; ?>">
+                    <i class="fas fa-chart-bar icon-reports"></i>
+                    <span>Reports</span>
+                </a>
+                <?php if (($_SESSION['user_role'] ?? '') === 'administrator'): ?>
+                <a href="users.php" class="sidebar-link <?php echo ($current_page == 'users') ? 'active' : ''; ?>">
+                    <i class="fas fa-user-shield icon-admin"></i>
+                    <span>User Accounts</span>
+                </a>
+                <?php endif; ?>
+                
+                <div class="mt-auto pt-4">
+                    <a href="logout.php" class="sidebar-link">
+                        <i class="fas fa-sign-out-alt icon-logout"></i>
+                        <span>Logout</span>
+                    </a>
                 </div>
             </div>
-        </div>
-        
-        <!-- Navigation Menu -->
-        <nav class="main-nav">
-            <div class="container d-flex justify-content-center">
-                <ul class="nav">
-                    <li class="nav-item">
-                        <a class="nav-link <?php echo ($current_page == 'control') ? 'active' : ''; ?>" href="control.php">
-                            <i class="fas fa-th-large me-1"></i> Dashboard
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link <?php echo ($current_page == 'data') ? 'active' : ''; ?>" href="data.php">
-                            <i class="fas fa-users me-1"></i> Students
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link <?php echo ($current_page == 'payment') ? 'active' : ''; ?>" href="payment.php">
-                            <i class="fas fa-credit-card me-1"></i> Payments
-                        </a>
-                    </li>
-                    <li class="nav-item">
-                        <a class="nav-link <?php echo ($current_page == 'report') ? 'active' : ''; ?>" href="report.php">
-                            <i class="fas fa-chart-bar me-1"></i> Reports
-                        </a>
-                    </li>
-                    <?php if (($_SESSION['user_role'] ?? '') === 'administrator'): ?>
-                    <li class="nav-item">
-                        <a class="nav-link <?php echo ($current_page == 'users') ? 'active' : ''; ?>" href="users.php">
-                            <i class="fas fa-user-shield me-1"></i> Admin
-                        </a>
-                    </li>
-                    <?php endif; ?>
-                    <li class="nav-item">
-                        <a class="nav-link" href="logout.php">
-                            <i class="fas fa-sign-out-alt me-1"></i> Logout
-                        </a>
-                    </li>
-                </ul>
-            </div>
-        </nav>
-    </header>
-    
-    <main class="main-content">
-        <div class="container">
+        </aside>
+        <?php endif; ?>
+
+        <!-- Main Content Area -->
+        <div class="content-wrapper <?php echo !$is_logged_in ? 'no-sidebar' : ''; ?>" id="content">
+            <header class="d-md-none mb-4">
+                <button class="btn btn-primary" onclick="toggleSidebar()">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </header>
+            
+            <script>
+                function toggleSidebar() {
+                    const sidebar = document.getElementById('sidebar');
+                    const content = document.getElementById('content');
+                    
+                    if (window.innerWidth > 991) {
+                        // Desktop: Toggle collapsed state
+                        sidebar.classList.toggle('collapsed');
+                        content.classList.toggle('full-width');
+                        localStorage.setItem('sidebarCollapsed', sidebar.classList.contains('collapsed'));
+                    } else {
+                        // Mobile: Toggle visibility
+                        sidebar.classList.toggle('show');
+                    }
+                }
+                
+                // Initialize state
+                document.addEventListener('DOMContentLoaded', () => {
+                    const sidebar = document.getElementById('sidebar');
+                    const content = document.getElementById('content');
+                    
+                    if (window.innerWidth > 991 && localStorage.getItem('sidebarCollapsed') === 'true') {
+                        sidebar.classList.add('collapsed');
+                        content.classList.add('full-width');
+                    }
+                });
+            </script>

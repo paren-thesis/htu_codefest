@@ -258,10 +258,10 @@ include '../includes/header.php';
                                                     <td class="fw-bold text-blue"><?php echo sanitizeInput($user['username']); ?></td>
                                                     <td><?php echo sanitizeInput($user['email']); ?></td>
                                                     <td>
-                                                        <span class="badge bg-light text-blue border fw-normal">
-                                                            <?php echo ucfirst(sanitizeInput($user['role_name'])); ?>
-                                                        </span>
-                                                    </td>
+        <span class="badge-outline-blue">
+            <?php echo ucfirst(sanitizeInput($user['role_name'])); ?>
+        </span>
+    </td>
                                                     <td><small><?php echo date('M d, Y', strtotime($user['created_at'])); ?></small></td>
                                                     <td class="text-end">
                                                         <div class="btn-group">

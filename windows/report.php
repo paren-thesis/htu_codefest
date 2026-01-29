@@ -88,14 +88,14 @@ include '../includes/header.php';
                 <table class="table mb-0">
                     <thead>
                         <tr>
-                            <th>Index No</th>
-                            <th>Name</th>
-                            <th>Academic Year</th>
-                            <th>Programme</th>
-                            <th>Position</th>
-                            <th>Total Paid (₵)</th>
-                            <th>Payments</th>
-                            <th>Receipt Nos</th>
+<th class="text-label-bold small text-uppercase">Index No</th>
+                            <th class="text-label-bold small text-uppercase">Name</th>
+                            <th class="text-label-bold small text-uppercase">Academic Year</th>
+                            <th class="text-label-bold small text-uppercase">Programme</th>
+                            <th class="text-label-bold small text-uppercase">Position</th>
+                            <th class="text-label-bold small text-uppercase">Total Paid (₵)</th>
+                            <th class="text-label-bold small text-uppercase">Payments</th>
+                            <th class="text-label-bold small text-uppercase">Receipt Nos</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -125,8 +125,3 @@ include '../includes/header.php';
 </div>
 
 <?php include '../includes/footer.php'; ?>
-
-    <!-- Bootstrap JS -->
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-</body>
-</html>

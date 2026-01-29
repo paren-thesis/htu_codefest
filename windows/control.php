@@ -82,7 +82,7 @@ include '../includes/header.php';
         <!-- User Info Card -->
         <div class="glass-card mb-4 p-4">
             <div class="row align-items-center">
-                <div class="col-md-1 text-center">
+                <div class="col-md-1 text-center d-none d-md-block">
                     <div class="stat-icon bg-blue text-white"><i class="fas fa-user-shield"></i></div>
                 </div>
                 <div class="col-md-5">
@@ -90,12 +90,12 @@ include '../includes/header.php';
                     <p class="text-muted small mb-0"><?php echo sanitizeInput($email); ?></p>
                 </div>
                 <div class="col-md-3">
-                    <h6 class="text-muted small text-uppercase fw-bold mb-1">Access Level</h6>
-                    <span class="badge bg-light text-blue border fw-normal"><?php echo ucfirst($user_role); ?></span>
+                    <h6 class="text-label-bold small text-uppercase mb-1">Access Level</h6>
+                    <span class="badge-outline-blue"><?php echo ucfirst($user_role); ?></span>
                 </div>
                 <div class="col-md-3">
-                    <h6 class="text-muted small text-uppercase fw-bold mb-1">Session Start</h6>
-                    <p class="small mb-0"><?php echo date('H:i:s'); ?></p>
+                    <h6 class="text-label-bold small text-uppercase mb-1">Session Start</h6>
+                    <p class="small mb-0 fw-bold"><?php echo date('H:i:s'); ?></p>
                 </div>
             </div>
         </div>
@@ -152,25 +152,25 @@ include '../includes/header.php';
         <div class="row g-4">
             <div class="col-md-3">
                 <div class="glass-card p-4 text-center">
-                    <h6 class="text-muted small text-uppercase fw-bold mb-2">Total Students</h6>
+                    <h6 class="text-label-bold small text-uppercase mb-2">Total Students</h6>
                     <h3 class="fw-bold mb-0 text-blue"><?php echo number_format($total_students); ?></h3>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="glass-card p-4 text-center">
-                    <h6 class="text-muted small text-uppercase fw-bold mb-2">Receipts Issued</h6>
+                    <h6 class="text-label-bold small text-uppercase mb-2">Receipts Issued</h6>
                     <h3 class="fw-bold mb-0 text-blue"><?php echo number_format($total_payments); ?></h3>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="glass-card p-4 text-center">
-                    <h6 class="text-muted small text-uppercase fw-bold mb-2">Total Revenue</h6>
+                    <h6 class="text-label-bold small text-uppercase mb-2">Total Revenue</h6>
                     <h3 class="fw-bold mb-0 text-blue"><?php echo formatCurrency($total_revenue); ?></h3>
                 </div>
             </div>
             <div class="col-md-3">
                 <div class="glass-card p-4 text-center">
-                    <h6 class="text-muted small text-uppercase fw-bold mb-2">Academic Year</h6>
+                    <h6 class="text-label-bold small text-uppercase mb-2">Academic Year</h6>
                     <h3 class="fw-bold mb-0 text-blue"><?php echo sanitizeInput($academic_year); ?></h3>
                 </div>
             </div>
