@@ -39,6 +39,32 @@ $role_permissions = [
 ];
 
 $user_permissions = $role_permissions[$user_role] ?? [];
+
+// Fetch statistics
+$total_students = 0;
+$total_payments = 0;
+$total_revenue = 0;
+$academic_year = getCurrentAcademicYear();
+
+try {
+    $pdo = getDBConnection();
+    
+    // Total students
+    $stmt = $pdo->query("SELECT COUNT(*) FROM students");
+    $total_students = $stmt->fetchColumn();
+    
+    // Total payments
+    $stmt = $pdo->query("SELECT COUNT(*) FROM payments");
+    $total_payments = $stmt->fetchColumn();
+    
+    // Total revenue
+    $stmt = $pdo->query("SELECT SUM(amount) FROM payments");
+    $total_revenue = $stmt->fetchColumn() ?: 0;
+    
+} catch (PDOException $e) {
+    // Fail silently, stats will remain 0
+    error_log("Failed to fetch statistics: " . $e->getMessage());
+}
 ?>
 
 <!DOCTYPE html>
@@ -213,28 +239,28 @@ $user_permissions = $role_permissions[$user_role] ?? [];
                                         <div class="col-md-3 text-center">
                                             <div class="stat-item">
                                                 <i class="fas fa-users fa-2x mb-2" style="color: var(--blue);"></i>
-                                                <h4>0</h4>
+                                                <h4><?php echo number_format($total_students); ?></h4>
                                                 <p>Total Students</p>
                                             </div>
                                         </div>
                                         <div class="col-md-3 text-center">
                                             <div class="stat-item">
                                                 <i class="fas fa-credit-card fa-2x mb-2" style="color: var(--orange-brown);"></i>
-                                                <h4>0</h4>
+                                                <h4><?php echo number_format($total_payments); ?></h4>
                                                 <p>Total Payments</p>
                                             </div>
                                         </div>
                                         <div class="col-md-3 text-center">
                                             <div class="stat-item">
                                                 <i class="fas fa-money-bill-wave fa-2x mb-2" style="color: var(--yellow);"></i>
-                                                <h4>GH₵ 0.00</h4>
+                                                <h4><?php echo formatCurrency($total_revenue); ?></h4>
                                                 <p>Total Revenue</p>
                                             </div>
                                         </div>
                                         <div class="col-md-3 text-center">
                                             <div class="stat-item">
                                                 <i class="fas fa-calendar fa-2x mb-2" style="color: var(--blue);"></i>
-                                                <h4><?php echo date('Y'); ?></h4>
+                                                <h4><?php echo sanitizeInput($academic_year); ?></h4>
                                                 <p>Academic Year</p>
                                             </div>
                                         </div>
