@@ -31,12 +31,11 @@ function exportCSV() {
     header('Content-Type: text/csv');
     header('Content-Disposition: attachment; filename="student_payment_summary.csv"');
     $output = fopen('php://output', 'w');
-    fputcsv($output, ['Index No', 'Name', 'Email', 'Academic Year', 'Programme', 'Position', 'Total Paid', 'Payment Count', 'Created At']);
     $pdo = getDBConnection();
-    $stmt = $pdo->prepare("SELECT s.index_no, CONCAT(s.first_name, ' ', s.surname) AS name, s.email, s.academic_year, p.programme_name, s.position, COALESCE(SUM(pay.amount), 0) as total_paid, COUNT(pay.payment_id) as payment_count, s.created_at FROM students s LEFT JOIN programmes p ON s.programme_id = p.programme_id LEFT JOIN payments pay ON s.student_id = pay.student_id GROUP BY s.student_id, s.index_no, s.first_name, s.surname, s.email, s.academic_year, p.programme_name, s.position, s.created_at");
+    $stmt = $pdo->prepare("SELECT s.index_no, CONCAT(s.first_name, ' ', s.surname) AS name, s.email, s.academic_year, p.programme_name, s.position, COALESCE(SUM(pay.amount), 0) as total_paid, COUNT(pay.payment_id) as payment_count, GROUP_CONCAT(pay.receipt_no SEPARATOR ', ') as receipt_nos, s.created_at FROM students s LEFT JOIN programmes p ON s.programme_id = p.programme_id LEFT JOIN payments pay ON s.student_id = pay.student_id GROUP BY s.student_id, s.index_no, s.first_name, s.surname, s.email, s.academic_year, p.programme_name, s.position, s.created_at");
     $stmt->execute();
     while ($row = $stmt->fetch()) {
-        fputcsv($output, [$row['index_no'], $row['name'], $row['email'], $row['academic_year'], $row['programme_name'], $row['position'], $row['total_paid'], $row['payment_count'], $row['created_at']]);
+        fputcsv($output, [$row['index_no'], $row['name'], $row['email'], $row['academic_year'], $row['programme_name'], $row['position'], $row['total_paid'], $row['payment_count'], $row['receipt_nos'], $row['created_at']]);
     }
     fclose($output);
     exit();
@@ -45,7 +44,7 @@ function exportCSV() {
 // Fetch payment summary
 try {
     $pdo = getDBConnection();
-    $sql = "SELECT s.index_no, s.first_name, s.surname, s.email, s.academic_year, p.programme_name, s.position, COALESCE(SUM(pay.amount), 0) as total_paid, COUNT(pay.payment_id) as payment_count, s.created_at FROM students s LEFT JOIN programmes p ON s.programme_id = p.programme_id LEFT JOIN payments pay ON s.student_id = pay.student_id GROUP BY s.student_id, s.index_no, s.first_name, s.surname, s.email, s.academic_year, p.programme_name, s.position, s.created_at ORDER BY s.first_name, s.surname";
+    $sql = "SELECT s.index_no, s.first_name, s.surname, s.email, s.academic_year, p.programme_name, s.position, COALESCE(SUM(pay.amount), 0) as total_paid, COUNT(pay.payment_id) as payment_count, GROUP_CONCAT(pay.receipt_no SEPARATOR ', ') as receipt_nos, s.created_at FROM students s LEFT JOIN programmes p ON s.programme_id = p.programme_id LEFT JOIN payments pay ON s.student_id = pay.student_id GROUP BY s.student_id, s.index_no, s.first_name, s.surname, s.email, s.academic_year, p.programme_name, s.position, s.created_at ORDER BY s.first_name, s.surname";
     $stmt = $pdo->prepare($sql);
     $stmt->execute();
     $summary = $stmt->fetchAll();
@@ -123,6 +122,7 @@ try {
                                             <th>Position</th>
                                             <th>Total Paid</th>
                                             <th>Payment Count</th>
+                                            <th>Receipt No</th>
                                             <th>Created At</th>
                                         </tr>
                                     </thead>
@@ -142,6 +142,7 @@ try {
                                                     <td><?php echo sanitizeInput($row['position']); ?></td>
                                                     <td><?php echo formatCurrency($row['total_paid']); ?></td>
                                                     <td><?php echo sanitizeInput($row['payment_count']); ?></td>
+                                                    <td><small><?php echo sanitizeInput($row['receipt_nos'] ?: 'N/A'); ?></small></td>
                                                     <td><?php echo sanitizeInput($row['created_at']); ?></td>
                                                 </tr>
                                             <?php endforeach; ?>

@@ -169,15 +169,16 @@ try {
                                 <div class="row">
                                     <div class="col-md-4">
                                         <div class="mb-3">
-                                            <label for="student_id" class="form-label">Student</label>
-                                            <select class="form-control" id="student_id" name="student_id" required>
-                                                <option value="">Select Student</option>
+                                            <label for="student_search" class="form-label">Find Student (Index No or Name)</label>
+                                            <input type="text" class="form-control" id="student_search" list="student_list" placeholder="Start typing name or index..." autocomplete="off">
+                                            <datalist id="student_list">
                                                 <?php foreach ($students as $student): ?>
-                                                    <option value="<?php echo $student['student_id']; ?>">
-                                                        <?php echo $student['index_no'] . ' - ' . $student['first_name'] . ' ' . $student['surname']; ?>
-                                                    </option>
+                                                    <option data-id="<?php echo $student['student_id']; ?>" 
+                                                            value="<?php echo $student['index_no'] . ' - ' . $student['first_name'] . ' ' . $student['surname']; ?>">
                                                 <?php endforeach; ?>
-                                            </select>
+                                            </datalist>
+                                            <input type="hidden" name="student_id" id="student_id" required>
+                                            <small id="selection_feedback" class="d-block mt-1"></small>
                                         </div>
                                     </div>
                                     <div class="col-md-2">
@@ -272,5 +273,39 @@ try {
 
     <!-- Bootstrap JS -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Handle searchable student selection
+        document.getElementById('student_search').addEventListener('input', function(e) {
+            const input = e.target;
+            const list = document.getElementById('student_list');
+            const hiddenInput = document.getElementById('student_id');
+            const options = list.options;
+            const feedback = document.getElementById('selection_feedback');
+            
+            hiddenInput.value = ''; // Reset hidden ID
+            if (feedback) feedback.textContent = '';
+            
+            for (let i = 0; i < options.length; i++) {
+                if (options[i].value === input.value) {
+                    hiddenInput.value = options[i].getAttribute('data-id');
+                    if (feedback) {
+                        feedback.textContent = '✓ Student Selected';
+                        feedback.style.color = 'green';
+                    }
+                    break;
+                }
+            }
+        });
+
+        // Ensure hidden input is cleared if search is cleared
+        document.getElementById('student_search').addEventListener('change', function(e) {
+            const hiddenInput = document.getElementById('student_id');
+            const feedback = document.getElementById('selection_feedback');
+            if (e.target.value === '') {
+                hiddenInput.value = '';
+                if (feedback) feedback.textContent = '';
+            }
+        });
+    </script>
 </body>
 </html>

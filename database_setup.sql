@@ -110,6 +110,7 @@ SELECT
     s.position,
     COALESCE(SUM(pay.amount), 0) as total_paid,
     COUNT(pay.payment_id) as payment_count,
+    GROUP_CONCAT(pay.receipt_no SEPARATOR ', ') as receipt_nos,
     s.created_at
 FROM students s
 LEFT JOIN programmes p ON s.programme_id = p.programme_id
